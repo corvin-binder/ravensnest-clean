@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conversation</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <header>
+    <div><p class="eyebrow">A little room to think</p><h1 id="title">Conversation</h1><p id="model"></p></div>
+    <button id="end" class="secondary">End conversation</button>
+  </header>
+  <main id="messages" aria-label="Conversation" aria-live="polite"></main>
+  <footer>
+    <p id="status" role="status">Connecting…</p>
+    <p id="error" role="alert"></p>
+    <button id="retry" class="secondary" hidden>Retry reply</button>
+    <form id="composer">
+      <label class="sr-only" for="text">Your message</label>
+      <textarea id="text" placeholder="What's on your mind?" rows="3" maxlength="30000" autofocus></textarea>
+      <button id="send" type="submit">Send <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="hint">Enter to send · Shift + Enter for a new line · Saved as you go</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Consult the record"
+  short_description: "Answer questions from the personal library"
+  default_prompt: "Use $consult to tell me what my record says about this question."

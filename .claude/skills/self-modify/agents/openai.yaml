@@ -1,0 +1,4 @@
+interface:
+  display_name: "Self Modify"
+  short_description: "Safely change agent harness configuration"
+  default_prompt: "Use $self-modify to implement this Claude Code or Codex structural change safely."

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interview drill</title>
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/drill.css">
+  <script src="/drill.js" defer></script>
+</head>
+<body>
+  <header>
+    <div><p class="eyebrow">Interview drill</p><h1 id="title">Drill</h1><p id="model"></p></div>
+    <button id="end" class="secondary">End session</button>
+  </header>
+  <main id="main" aria-live="polite">
+    <ol id="strip" aria-label="Scores this session"></ol>
+    <section id="card" hidden>
+      <p id="meta" class="meta"></p>
+      <p id="question" class="question"></p>
+    </section>
+    <section id="first" class="verdict" hidden></section>
+    <section id="retry" class="verdict" hidden></section>
+    <section id="summary" hidden></section>
+  </main>
+  <footer>
+    <p id="status" role="status">Connecting…</p>
+    <p id="error" role="alert"></p>
+    <div class="actions">
+      <button id="regrade" class="secondary" hidden>Regrade</button>
+      <button id="pass" class="secondary" hidden>Pass — show me</button>
+      <button id="skip" class="secondary" hidden>Skip card</button>
+      <button id="next" hidden>Next card →</button>
+    </div>
+    <form id="composer">
+      <label class="sr-only" for="text">Your answer</label>
+      <textarea id="text" placeholder="Answer as you would say it." rows="6" maxlength="30000" autofocus></textarea>
+      <button id="send" type="submit">Submit</button>
+    </form>
+    <p class="hint"><span id="count">0 words</span> · target 150–300 (≈1–2 min spoken) · ⌘/Ctrl + Enter to submit · macOS dictation: press fn twice</p>
+  </footer>
+</body>
+</html>

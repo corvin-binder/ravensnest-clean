@@ -1,0 +1,4 @@
+interface:
+  display_name: "Optimize Repo"
+  short_description: "Audit Claude and Codex repository setup"
+  default_prompt: "Use $optimize-repo to audit this repository's Claude Code and Codex setup without changing files."

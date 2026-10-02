@@ -1,0 +1,4 @@
+interface:
+  display_name: "Harness Check"
+  short_description: "Audit Claude and Codex repo configuration"
+  default_prompt: "Use $harness-check to run the read-only dual-harness validator and explain the findings."

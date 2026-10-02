@@ -1,0 +1,57 @@
+# Optional sibling repos (not submodules, just excluded paths)
+/company-lib
+/writing-lib
+# project repos nested in repos/: track their files, never their .git
+/repos/*/.git/
+
+# Google Drive
+.tmp.driveupload
+
+# Environment — real secrets ignored, ship the example template
+.env*
+!.env.example
+
+# Task sync state (runtime, created on first /sync)
+content/tasks/.sync_state.json
+
+# Generated tracking CSVs (regenerable from content/tracking/daily/)
+content/tracking/_export/
+
+# Machine-local Claude Code permissions
+**/.claude/settings.local.json
+
+# Audio landing folder — transcripts go to content/zources/, audio is deleted after
+content/phone_audio/*
+!content/phone_audio/_index.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Obsidian per-machine UI state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Icon?
+icon
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Misc
+*.pem
+.local_conversations/
+
+# Local hook block logs
+.claude/hooks-logs/

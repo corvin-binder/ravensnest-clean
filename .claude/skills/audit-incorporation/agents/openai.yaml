@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit incorporation"
+  short_description: "Check source integration fidelity and gaps"
+  default_prompt: "Use $audit-incorporation to audit this source integration for omissions and interpretation drift."

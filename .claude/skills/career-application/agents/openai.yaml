@@ -1,0 +1,4 @@
+interface:
+  display_name: "Career Application"
+  short_description: "Write and review application materials"
+  default_prompt: "Use $career-application to improve this application while preserving my voice."
