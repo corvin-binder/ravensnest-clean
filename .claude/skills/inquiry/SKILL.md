@@ -1,8 +1,6 @@
 ---
 name: inquiry
 description: "Recursive project improvement through questions and usage tracking: maintains the 'Open — harness and repo' section of content/_questions_library.md and .claude/_usage_harness.md. Triggers: /inquiry, after /self-modify or /optimize-repo, or when the user corrects something, explicitly disagrees with an agent output, or says it was done wrong."
-model: sonnet
-effort: medium
 ---
 
 # Inquiry

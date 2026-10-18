@@ -19,6 +19,8 @@ except ModuleNotFoundError:  # pragma: no cover - Python < 3.11
 
 ROOT = Path(__file__).resolve().parents[4]
 DESCRIPTION_BUDGET = 8_000
+# Claude Code reads these; Codex ignores them, so the skill body must work without them.
+CLAUDE_ONLY_KEYS = {"argument-hint", "model", "effort", "context", "agent", "background"}
 PATH_DOC_NAMES = {"CLAUDE.md", "AGENTS.md", "SKILL.md", "SETUP.md", "_index.md"}
 IGNORED_PARTS = {".git", "company-lib", "writing-lib", "node_modules"}
 REQUIRED_CLONE_PATHS = (
@@ -322,9 +324,16 @@ def check_skills() -> None:
             add("ERROR", "skills", f"duplicate project skill name {name}: {rel(project[name])} and {rel(skill_file)}")
         project[name] = skill_file.parent
         total_description_chars += len(description)
-        unsupported = sorted(set(meta) - {"name", "description"})
+        unsupported = sorted(set(meta) - {"name", "description"} - CLAUDE_ONLY_KEYS)
         if unsupported:
             add("WARN", "skills", f"shared skill {name} has harness-specific frontmatter: {', '.join(unsupported)}")
+        if meta.get("context") != "fork":
+            # An inline pin governs the rest of the turn, not just the skill.
+            model, effort = meta.get("model"), meta.get("effort")
+            if model and model not in {"opus", "fable"}:
+                add("ERROR", "skills", f"inline skill {name} pins model {model} for the rest of the turn; drop it, or fork (context: fork) to run cheaper")
+            if effort and effort not in {"high", "xhigh", "max"}:
+                add("ERROR", "skills", f"inline skill {name} pins effort {effort}, below high, for the rest of the turn")
 
     if total_description_chars > DESCRIPTION_BUDGET:
         add(

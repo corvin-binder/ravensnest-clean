@@ -1,8 +1,6 @@
 ---
 name: wisdom
 description: Interact with the wisdom library — add new principles, perspectives, or lessons; surface all entries for review. Use when the user says /wisdom, wants to record a rule for life, capture a mental model, log a hard-won lesson, or browse existing wisdom.
-model: opus
-effort: medium
 ---
 
 # Wisdom

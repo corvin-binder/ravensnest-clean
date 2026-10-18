@@ -2,7 +2,6 @@
 name: teach
 description: Teaching mode — learn a topic through Socratic scaffolding and active retrieval. Use when the user wants to learn something, says "teach me about", "explain", "how does X work", or wants to understand a concept deeply.
 argument-hint: "[topic to learn]"
-model: opus
 effort: high
 ---
 

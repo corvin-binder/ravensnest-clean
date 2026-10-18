@@ -1,7 +1,6 @@
 ---
 name: morning-deck
 description: "Monthly curation of the morning repetition deck in content/wisdom/morning_repetition.md. Use when the recurring task calls for it, the user asks to update the deck, or wisdom, identity, habits, blind spots, or conditions changed a lot."
-model: opus
 effort: high
 ---
 

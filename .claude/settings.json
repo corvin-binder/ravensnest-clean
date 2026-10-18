@@ -145,7 +145,14 @@
       "mcp__workspace-mcp__list_calendars",
       "mcp__workspace-mcp__get_events",
       "mcp__workspace-mcp__manage_event",
-      "mcp__workspace-mcp__query_freebusy"
+      "mcp__workspace-mcp__query_freebusy",
+      "mcp__workspace-mcp__search_gmail_messages",
+      "mcp__workspace-mcp__get_gmail_message_content",
+      "mcp__workspace-mcp__get_gmail_messages_content_batch",
+      "mcp__workspace-mcp__get_gmail_thread_content",
+      "mcp__workspace-mcp__get_gmail_threads_content_batch",
+      "mcp__workspace-mcp__get_gmail_attachment_content",
+      "mcp__workspace-mcp__list_gmail_labels"
     ],
     "deny": [
       "Bash(sudo:*)",

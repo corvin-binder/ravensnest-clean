@@ -2,7 +2,6 @@
 name: cmv
 description: "Change My View — dialectical debate that challenges a position. Use for 'change my view', 'challenge this', 'argue against', stress-testing reasoning, exploring both sides, or a disagreement with an agent claim that is about reasoning or advice rather than a plain factual correction."
 argument-hint: "[position to challenge]"
-model: opus
 effort: high
 ---
 

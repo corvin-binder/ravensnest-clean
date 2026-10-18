@@ -2,7 +2,6 @@
 name: prompt
 description: Prompt engineering — create optimized LLM prompt templates from task descriptions, transcriptions, or rough ideas. Use when the user wants to create a prompt, engineer a system prompt, turn a task description into a prompt template, or refine an existing prompt.
 argument-hint: "[task description or transcript]"
-model: opus
 effort: high
 ---
 

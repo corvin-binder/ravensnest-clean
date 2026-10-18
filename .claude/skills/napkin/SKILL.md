@@ -4,8 +4,6 @@ description: >
   Per-repo scratch layer for operational gotchas that have no better home yet:
   tool quirks, sandbox traps, environment hazards. Read when a ritual or skill
   names it; curated on every read by folding entries into their home or deleting them.
-model: haiku
-effort: low
 ---
 
 # Napkin

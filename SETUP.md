@@ -66,11 +66,11 @@ codex mcp list
 
 Both commands should list `workspace-mcp` and `brave-search`. Claude reads `.mcp.json`; Codex reads the equivalent project-scoped tables in `.codex/config.toml`. Codex loads project config only after the repository is trusted.
 
-## 3. Google OAuth (workspace-mcp — Google Tasks and Calendar)
+## 3. Google OAuth (workspace-mcp — Google Tasks, Calendar, Gmail read-only)
 
-The server runs with `--tools tasks calendar`, so the consent screen asks for both. Set `USER_GOOGLE_EMAIL` when you use more than one Google account; this keeps tool calls from selecting an unauthenticated account by accident.
+The server runs with `--permissions tasks:full calendar:full gmail:readonly`, so the consent screen asks for all three, Gmail at `gmail.readonly` only: the send, draft, label and filter tools do not register. Set `USER_GOOGLE_EMAIL` when you use more than one Google account; this keeps tool calls from selecting an unauthenticated account by accident.
 
-1. In the Google Cloud project that owns the OAuth client, enable **both** the Google Tasks API and the Google Calendar API. A missing API shows up only at the first call, as a 403 naming the project.
+1. In the Google Cloud project that owns the OAuth client, enable the Google Tasks, Google Calendar and Gmail APIs. A missing API shows up only at the first call, as a 403 naming the project.
 2. The first authorization is a one-time browser flow; it cannot complete headless. On a machine with a browser, call any Tasks or Calendar tool (or `start_google_auth`) and approve. The credential lands in `~/.google_workspace_mcp/credentials/<email>.json` and refreshes itself from then on.
 3. On a headless server, either copy that file into the same path on the server (the OAuth client must be the same one), or SSH port-forward during first auth (`ssh -L 8000:localhost:8000 root@<host>`) and finish the flow in the local browser.
 4. Check: `python3 .claude/tools/google_workspace.py doctor` should show both APIs `ok`.
@@ -87,10 +87,10 @@ Adding a Google service later means a new consent: the stored credential only ca
 
 Then run `/sync`. It discovers or creates Today, Urgent, Active, Backlog, Learning, and Blocked, imports existing tasks in those lists, and initializes `content/tasks/.sync_state.json` with list IDs, task IDs, reconciliation snapshots, and pending writes. It leaves unrelated lists unchanged and asks about ambiguous accounts or matches. Re-running it should reuse existing IDs. If you skip Google entirely, `/sync`, `/startup`, and `/morning` still maintain local tasks and recurring instances; they report cloud writes as pending until connected.
 
-## 4. Python tooling (`/transcribe`)
+## 4. Python tooling
 
-- `ffmpeg` installed (apt / brew).
-- Dependencies: `python3 -m venv .venv && .venv/bin/pip install -r .claude/tools/requirements.txt` (Ubuntu 24.04 blocks system-wide pip; use the venv or `apt install python3-requests python3-dotenv`.) Run transcription with `.venv/bin/python .claude/tools/transcribe.py <audio-file>` when using the venv.
+- **Transcription** (`/transcribe`, `.claude/tools/transcribe.py`) needs only `ASSEMBLYAI_API_KEY` in `.env`. The script is standard-library Python 3.9+: no packages, no ffmpeg, no venv. Test it with any audio file: `python3 .claude/tools/transcribe.py <file>` writes `transcript_<name>.md` next to it.
+- **`google_workspace.py`** (Tasks and Calendar without MCP) needs `requests`: `pip install -r .claude/tools/requirements.txt`, or `apt install python3-requests` on Ubuntu 24.04, which blocks system-wide pip.
 
 ## 5. Git identity
 
@@ -119,29 +119,61 @@ python3 .claude/skills/harness-check/scripts/validate_harness.py
 
 If it warns about a global layer (a `~/.claude/CLAUDE.md`, personal skills or commands, or global hooks), move anything this library relies on into the repo and remove the global copy, so the next clone behaves the same as your machine.
 
-## 8. Optional remote host or messaging bridge
+## 8. Optional droplet: Telegram bridge, chat bot, nightly review
 
-The clone includes remote-branch synchronization hooks, but they are disabled by default. On the remote host:
+An always-on server lets you reach the library from your phone. Everything it runs is bundled in `.claude/vps/`, and one idempotent installer builds it:
 
-1. Clone the repository and create a branch owned by that host:
+- the [`claude-code-telegram`](https://github.com/RichardAtCT/claude-code-telegram) bridge, pinned to a tested commit and dependency set (`bridge_constraints.txt`) and patched (`bridge_patches.diff`) for voice notes through `transcribe.py`, recombining Telegram-split messages, leading-word model and effort switches (`Sonnet. High effort. …`), run tiers, and reporting runs that stopped early;
+- the optional chat bot, `.claude/tools/telegram_chat.py`, the phone form of `/local-conversation`;
+- the remote-branch git sync: the repo's `vps-pull.sh` and `vps-sync.sh` hooks, switched on by the units, plus a 10-minute safety-net timer;
+- the 03:00 `/nightly-review` and the 22:30 evening checklist, as systemd timers;
+- ufw with inbound SSH only (the bots poll outbound), unattended upgrades, and swap on a small box.
+
+Steps, as root on the server:
+
+1. Create the server: Ubuntu 24.04 with 2 GB RAM and 1 vCPU is enough (the installer adds 2 GB swap), SSH-key login only. A DigitalOcean droplet works.
+2. Give it write access to your private library repo and clone it to the path the units expect:
 
    ```
-   git switch -c remote-ravensnest origin/main
-   git push -u origin remote-ravensnest
+   ssh-keygen -t ed25519 -f /root/.ssh/github_deploy_key -N ""
+   cat /root/.ssh/github_deploy_key.pub   # GitHub: repo → Settings → Deploy keys → add, allow write access
+   printf 'Host github.com\n  IdentityFile /root/.ssh/github_deploy_key\n  IdentitiesOnly yes\n' >> /root/.ssh/config
+   ssh-keyscan github.com >> /root/.ssh/known_hosts
+   apt-get update && apt-get install -y git
+   git clone git@github.com:<you>/<your-library>.git /root/projects/ravensnest
    ```
 
-2. Put these values in the service environment, not in the repository:
+3. Run the installer with your time zone, so "today" in logs, tracking rows and the timers is your day:
 
    ```
-   RAVENSNEST_REMOTE_SYNC=1
-   RAVENSNEST_REPO=/absolute/path/to/ravensnest
-   RAVENSNEST_REMOTE_BRANCH=remote-ravensnest
-   RAVENSNEST_BASE=origin/main
+   RAVENSNEST_TZ=Area/City bash /root/projects/ravensnest/.claude/vps/install_droplet.sh
    ```
 
-3. Run Claude Code or Codex from the checkout. The pre-prompt hook rebases the remote branch onto `origin/main`; the stop hook commits and pushes only the remote branch. Both scripts refuse to run on the wrong branch. Codex requires one-time review of project hooks through `/hooks`.
+   It installs Node, Claude Code, `uv` and the bridge, applies the patches, creates `/root/claude-code-telegram/` with `.env` and `chat.env` from the templates, creates and pushes the `remote-ravensnest` branch, installs the commit-tagging git hook and every unit, and turns on the firewall. Services stay off until the next step is done, and it ends with a list of what is still open.
+4. Create a bot with @BotFather (and a second one if you want the chat bot). Fill in `/root/claude-code-telegram/.env`: the bot token and username, your numeric Telegram id in `ALLOWED_USERS` (ask @userinfobot), `ASSEMBLYAI_API_KEY` for voice notes, and the Google client id, secret and account from §3 if you use Tasks and Calendar. Put the second token in `chat.env`. Both files are mode 600 and ignored by git; edit them on the server.
+5. Log Claude in with your subscription: run `claude`, then `/login`. Do not set `ANTHROPIC_API_KEY` on the server; it switches every run to per-token API billing.
+6. If you use Google: do the consent on a machine with a browser (§3), then copy the credential over yourself (the bundled secret guard stops an agent from doing it):
 
-A messaging daemon is deliberately not bundled. If you want Telegram access, install and secure a maintained bridge such as [`claude-code-telegram`](https://github.com/RichardAtCT/claude-code-telegram), restrict its approved directory and user allowlist, and make its service inherit the variables above. `/droplet` is the operator workflow once a host exists.
+   ```
+   ssh root@<server> mkdir -p /root/.google_workspace_mcp/credentials
+   scp ~/.google_workspace_mcp/credentials/<account>.json root@<server>:/root/.google_workspace_mcp/credentials/
+   ```
+
+7. Run the installer again. It writes `mcp-servers.json` from the Google values, then enables and starts the bridge, the chat bot if it has a token, and the timers. Check, then message the bot and send it a voice note:
+
+   ```
+   cd /root/projects/ravensnest
+   python3 .claude/tools/google_workspace.py doctor
+   python3 .claude/tools/telegram_chat.py doctor
+   ```
+
+8. Optional: ChatGPT models in the chat bot need `npm i -g @openai/codex` and `codex login --device-auth`.
+
+On your workstation nothing is required: once `remote-ravensnest` exists on origin, `.claude/hooks/git_converge.py` folds it into `main` at every session start. Turn on §10 as well, so the workstation never sits dirty while the server pushes all day.
+
+The installer is also the repair path. Re-run it after editing a unit, or after a `pipx upgrade` wiped the patches (with `RAVENSNEST_REINSTALL_BRIDGE=1`, which returns the bridge to the pinned commit). The units hard-code `/root/projects/ravensnest`, `/root/claude-code-telegram` and the `remote-ravensnest` branch; change them together if your layout differs. `/droplet` is the operator runbook once the server exists.
+
+**Without the bundle.** The sync hooks work under any runner. Put `RAVENSNEST_REMOTE_SYNC=1`, `RAVENSNEST_REPO=<checkout>`, `RAVENSNEST_REMOTE_BRANCH=remote-ravensnest` and optionally `RAVENSNEST_BASE=origin/main` in the service environment, check out that branch, and run Claude Code or Codex from the checkout: the pre-prompt hook rebases onto `origin/main`, the stop hook commits and pushes only the remote branch, and both refuse to run on the wrong branch. Codex requires a one-time review of project hooks through `/hooks`.
 
 ## 9. Optional macOS cloud-drive cleanup
 

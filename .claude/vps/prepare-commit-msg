@@ -1,0 +1,11 @@
+#!/bin/sh
+# Box-only git hook (install to /root/projects/ravensnest/.git/hooks/prepare-commit-msg).
+# Tags every commit made inside a bridge or nightly run with the model tier that made
+# it, so .claude/tools/nightly_review_scope.py knows what still needs a second look.
+# Outside such a run (timer sync, manual ssh) the env is empty and nothing is added.
+git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
+[ -d "$git_dir/rebase-merge" ] || [ -d "$git_dir/rebase-apply" ] && exit 0
+grep -q '^Run-Tier:' "$1" 2>/dev/null && exit 0
+trailers=$(python3 "$(git rev-parse --show-toplevel)/.claude/hooks/run_tier.py" trailers 2>/dev/null) || exit 0
+[ -n "$trailers" ] && printf '\n%s\n' "$trailers" >> "$1"
+exit 0

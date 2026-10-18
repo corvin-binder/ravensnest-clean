@@ -1,0 +1,15 @@
+# Safety-net push of the remote branch, run by ravensnest-sync.timer. The Stop hook does the
+# same after every bot turn; this catches what a hook missed.
+[Unit]
+Description=Sync ravensnest repo with GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+Environment=PATH=/usr/bin:/bin
+Environment=RAVENSNEST_REMOTE_SYNC=1
+Environment=RAVENSNEST_REPO=/root/projects/ravensnest
+Environment=RAVENSNEST_REMOTE_BRANCH=remote-ravensnest
+ExecStart=/root/projects/ravensnest/.claude/hooks/vps-sync.sh

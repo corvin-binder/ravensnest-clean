@@ -2,7 +2,7 @@
   "mcpServers": {
     "workspace-mcp": {
       "command": "uvx",
-      "args": ["workspace-mcp", "--tools", "tasks", "calendar"],
+      "args": ["workspace-mcp", "--permissions", "tasks:full", "calendar:full", "gmail:readonly"],
       "env": {
         "GOOGLE_OAUTH_CLIENT_ID": "${GOOGLE_OAUTH_CLIENT_ID}",
         "GOOGLE_OAUTH_CLIENT_SECRET": "${GOOGLE_OAUTH_CLIENT_SECRET}",

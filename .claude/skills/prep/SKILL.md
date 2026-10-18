@@ -2,7 +2,6 @@
 name: prep
 description: "Prep for a high-stakes situation — investor call, hard conversation, pitch, talk, hire, negotiation. Use for '/prep [situation]' or 'prep me for X'. Produces stakes, counter-positions, your usual failure modes, a first-60-seconds plan, and what to ask."
 argument-hint: "[situation — e.g. 'investor call', 'hard conversation with a cofounder', 'conference talk']"
-model: opus
 effort: high
 ---
 

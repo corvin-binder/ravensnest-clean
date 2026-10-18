@@ -1,7 +1,6 @@
 ---
 name: writing-style
 description: "Universal writing rules — AI-slop tells to eliminate, prose craft, quality standards — for every writing task in every project. For writing-lib articles also read that repo's prompts/style_guide.md."
-model: inherit
 ---
 
 # Writing Style — Universal Rules

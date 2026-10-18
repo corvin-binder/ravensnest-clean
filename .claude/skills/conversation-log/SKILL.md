@@ -1,8 +1,6 @@
 ---
 name: conversation-log
 description: "Append user-authored input — facts, thoughts, tasks, day dumps, people updates, state changes, answered questions, morning/evening notes, chat messages — to daily_logs/YYYY-MM-DD.md before routing it elsewhere. Use whenever substantive user input should stay searchable as raw reference."
-model: haiku
-effort: low
 ---
 
 # Conversation Log

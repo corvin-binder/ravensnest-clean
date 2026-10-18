@@ -15,69 +15,97 @@ Usage:
 Output files are named transcript_<input_stem>.md and placed in the same directory as
 each input file, or in --output-dir if specified.
 
-Requires ASSEMBLYAI_API_KEY environment variable.
+Needs only ASSEMBLYAI_API_KEY: from the environment, else from a .env file in the current
+directory or the repo root. Standard library only, so there is nothing to pip install.
 """
+
+from __future__ import annotations
 
 import os
 import sys
 import time
+import ssl
+import json
 import argparse
+import urllib.error
+import urllib.request
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-import requests
-from dotenv import load_dotenv
-
-load_dotenv()
-
-ASSEMBLYAI_API_KEY = os.environ.get("ASSEMBLYAI_API_KEY", "")
 BASE_URL = "https://api.assemblyai.com/v2"
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def get_headers():
+def load_key() -> str:
+    """The key from the environment first, then KEY=value lines in .env (cwd, then repo root)."""
+    key = os.environ.get("ASSEMBLYAI_API_KEY", "").strip()
+    for env_file in (Path.cwd() / ".env", REPO_ROOT / ".env"):
+        if key:
+            break
+        try:
+            lines = env_file.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            name, sep, value = line.strip().removeprefix("export ").partition("=")
+            if sep and name.strip() == "ASSEMBLYAI_API_KEY":
+                key = value.split(" #")[0].strip().strip("'\"")
+                break
+    return key
+
+
+ASSEMBLYAI_API_KEY = load_key()
+
+
+def tls_context() -> ssl.SSLContext:
+    """System trust store, plus certifi or the OS bundle. Python.org builds on macOS ship
+    without CA certificates, so the default context alone fails certificate checks there."""
+    context = ssl.create_default_context()
+    try:
+        import certifi
+        context.load_verify_locations(certifi.where())
+    except ImportError:
+        for bundle in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt"):
+            if os.path.isfile(bundle):
+                context.load_verify_locations(bundle)
+                break
+    return context
+
+
+TLS = tls_context()
+
+
+def request(method: str, url: str, body: bytes | None = None, content_type: str | None = None) -> dict:
     if not ASSEMBLYAI_API_KEY:
-        raise RuntimeError("ASSEMBLYAI_API_KEY environment variable not set.")
-    return {
-        "Authorization": ASSEMBLYAI_API_KEY,
-        "Content-Type": "application/json",
-    }
+        raise RuntimeError("ASSEMBLYAI_API_KEY is not set (environment or .env).")
+    headers = {"Authorization": ASSEMBLYAI_API_KEY}
+    if content_type:
+        headers["Content-Type"] = content_type
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=300, context=TLS) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError(f"{method} {url} failed with HTTP {exc.code}: {detail}") from None
 
 
 def upload_file(file_path: str) -> str:
     label = os.path.basename(file_path)
     print(f"[{label}] Uploading...")
     with open(file_path, "rb") as f:
-        response = requests.post(
-            f"{BASE_URL}/upload",
-            headers=get_headers(),
-            data=f.read(),
-        )
-    if response.status_code != 200:
-        raise RuntimeError(f"Upload failed: {response.text}")
-    return response.json()["upload_url"]
+        data = f.read()
+    return request("POST", f"{BASE_URL}/upload", data, "application/octet-stream")["upload_url"]
 
 
 def start_transcription(audio_url: str, config: dict) -> str:
-    payload = {"audio_url": audio_url, **config}
-    response = requests.post(
-        f"{BASE_URL}/transcript",
-        headers=get_headers(),
-        json=payload,
-    )
-    if response.status_code != 200:
-        raise RuntimeError(f"Transcription start failed: {response.text}")
-    return response.json()["id"]
+    payload = json.dumps({"audio_url": audio_url, **config}).encode("utf-8")
+    return request("POST", f"{BASE_URL}/transcript", payload, "application/json")["id"]
 
 
 def poll_for_result(transcript_id: str, label: str, poll_interval: int = 5) -> dict:
     while True:
-        response = requests.get(
-            f"{BASE_URL}/transcript/{transcript_id}",
-            headers=get_headers(),
-        )
-        if response.status_code != 200:
-            raise RuntimeError(f"Polling failed: {response.text}")
-
-        result = response.json()
+        result = request("GET", f"{BASE_URL}/transcript/{transcript_id}")
         status = result["status"]
 
         if status == "completed":
@@ -160,7 +188,8 @@ def main():
     args = parser.parse_args()
 
     if not ASSEMBLYAI_API_KEY:
-        print("Error: ASSEMBLYAI_API_KEY environment variable not set.", file=sys.stderr)
+        print("Error: ASSEMBLYAI_API_KEY is not set. Put it in the repo's .env "
+              "(see .env.example) or export it.", file=sys.stderr)
         sys.exit(1)
 
     speaker_labels = not args.no_speakers

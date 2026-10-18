@@ -1,7 +1,6 @@
 ---
 name: weekly-review
 description: "Weekly review — walk the user through everything waiting on them (open questions, deck feedback, patterns that fired, stale state, pending sources, task triage) one screen at a time and write the outcomes back. Use for /weekly-review, 'weekly review', or when last_reviewed in now.md is more than 7 days old."
-model: opus
 effort: high
 ---
 

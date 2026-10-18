@@ -1,0 +1,25 @@
+# The main Telegram bridge (claude-code-telegram). Installed by install_droplet.sh.
+# No EnvironmentFile on purpose: the bridge loads the .env in its WorkingDirectory itself
+# (pydantic-settings), and only keys that are Settings fields take effect.
+# The RAVENSNEST_* lines switch on the repo's remote-sync hooks for every Claude run the bridge
+# starts (the SDK passes this environment through): pull before each prompt, push after it.
+[Unit]
+Description=Claude Code Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/claude-code-telegram
+Environment=HOME=/root
+Environment=PATH=/root/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=RAVENSNEST_REMOTE_SYNC=1
+Environment=RAVENSNEST_REPO=/root/projects/ravensnest
+Environment=RAVENSNEST_REMOTE_BRANCH=remote-ravensnest
+ExecStart=/root/.local/bin/claude-telegram-bot
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -2,7 +2,6 @@
 name: therapy
 description: Therapeutic dialogue — guided self-discovery, IFS, emotional pattern work. Use when the user discusses emotional patterns, inner conflict, parts work, trauma, self-understanding, or asks for therapeutic support.
 argument-hint: "[topic or feeling]"
-model: opus
 effort: high
 ---
 

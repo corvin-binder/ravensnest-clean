@@ -2,7 +2,6 @@
 name: decide
 description: Structured decision-making — multi-criteria analysis, pre-mortem, trade-offs. Use when the user is facing a decision, weighing options, stuck between choices, or says "help me decide", "should I", "I'm torn between".
 argument-hint: "[decision to make]"
-model: opus
 effort: high
 ---
 

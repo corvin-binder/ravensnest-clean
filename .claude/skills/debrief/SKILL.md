@@ -1,8 +1,6 @@
 ---
 name: debrief
 description: Post-interaction capture — process a conversation, meeting, or event into people updates, tasks, and observations. Use when the user says "/debrief", "debrief me", "let me download", or wants to capture what happened in an interaction.
-model: opus
-effort: medium
 ---
 
 # Debrief

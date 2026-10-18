@@ -14,7 +14,7 @@ The canonical definition of every tracked field. This file is the list to look a
 Two rules make the data worth analyzing later:
 
 1. **An anchor means the same thing in March as it does today.** Rate against the written anchor, not against how the last few days felt. Drift is what kills correlation work.
-2. **Blank is a real answer.** `-` means *not answered*, not *no* and not *average*. Never guess a rating to fill a cell — a blank costs one observation, a guess poisons the column.
+2. **Blank is a real answer.** `-` means *not answered*, not *no* and not *average*. Never guess a rating to fill a cell — a blank costs one observation, a guess poisons the column. A range or rough answer is not a blank: take the midpoint (decimals are fine) or map the wording to the nearest anchor.
 
 Adding, renaming, or retiring a field is a schema change: follow the procedure in `_index.md` so the history stays interpretable.
 

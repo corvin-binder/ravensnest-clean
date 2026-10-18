@@ -1,8 +1,6 @@
 ---
 name: track
 description: "Log a day into content/tracking/daily/YYYY.md — the 1–5 metrics and yes/no flags — from a sentence, a voice note, a list of numbers, or a checklist pass, then ask about the gaps worth closing. Use for '/track', 'log my day', 'daily check', or any report on how the day went."
-model: sonnet
-effort: medium
 ---
 
 # Track
@@ -32,6 +30,8 @@ Sleep is asked in the morning and the rest in the evening — `slp_q` and `slp_h
 **Never infer a rating.** Fill a metric cell only when the entry actually speaks to that dimension, mapped through the anchors in `content/tracking/tracking_schema.md`. Otherwise leave `-`.
 
 "Mapping" means the entry contains a statement about that dimension and the anchors say which number it is. "Felt pretty good" → `mood: 4`. "Stomach was rough, bloated all evening" → `dig: 2`. That is mapping.
+
+**Ranges and vague answers get a number.** When the user does speak to a dimension but gives a range or only a rough sense, fill it rather than leaving it blank or asking back: a range takes its midpoint ("2, 3" → `2.5`, "6 or 7 hours" → `6.5`), and a verbal-only answer is mapped from the wording to the nearest anchor ("calm was very bad, very reactive" → `calm: 1`, "digestion was fine" → `dig: 3`). Decimals are valid in every numeric column. Note the original wording in `notes` when the call was close. This applies only to what was said; it does not license filling a dimension that wasn't mentioned.
 
 Reading `prod: 4` off a cheerful-sounding message, or filling `calm: 3` because nothing suggested otherwise, is inference. Do not do it. A blank costs one observation; a guessed number correlates with the tone of the prose and does it convincingly, which is worse than having no column at all.
 

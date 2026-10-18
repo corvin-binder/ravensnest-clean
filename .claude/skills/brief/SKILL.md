@@ -1,8 +1,6 @@
 ---
 name: brief
 description: Person briefing — quick prep before interacting with someone. Use when the user says "/brief [name]", "brief me on [person]", "prep me for [person]", or wants context before a meeting or conversation with a specific person.
-model: opus
-effort: low
 ---
 
 # Brief

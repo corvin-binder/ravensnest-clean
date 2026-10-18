@@ -33,7 +33,7 @@ A briefing that leaves gaps gets a conversational follow-up rather than a silent
 
 ## The rule that keeps this honest
 
-**Ratings are never inferred.** A cell is filled only when the entry actually speaks to that dimension, mapped through the anchors in `tracking_schema.md`. Otherwise it stays `-`.
+**Ratings are never inferred.** A cell is filled only when the entry actually speaks to that dimension, mapped through the anchors in `tracking_schema.md`. Otherwise it stays `-`. When the entry does speak to it with a range or a rough sense, it gets the midpoint or the anchor the wording maps to, not a blank.
 
 This matters more than coverage. A column of half-guessed numbers correlates with the guesser's mood while writing, not with the thing it names — and it correlates *convincingly*, which is worse than not having it. Blank cells are cheap; the analysis drops them pairwise and reports the `n` it used.
 

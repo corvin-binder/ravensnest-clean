@@ -1,2 +1,2 @@
+# google_workspace.py (Tasks and Calendar without MCP). transcribe.py needs nothing.
 requests
-python-dotenv

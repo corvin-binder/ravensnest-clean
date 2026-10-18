@@ -74,6 +74,7 @@ MODES = {
                          "prompt": ".claude/skills/world-model-test/references/brief_world_model_tester.md",
                          "model": "fable", "effort": "high"},
     "prep": {"skill": "prep", "about": "prep for a high-stakes situation"},
+    "social_coach": {"skill": "social-coach", "about": "social craft: questions, transcript analysis, feedback"},
     "diagnose": {"skill": "diagnose", "about": "symptom exploration (educational)"},
 }
 
@@ -1519,11 +1520,6 @@ def doctor(cfg, root=ROOT):
               "mcp_config": Path(cfg.mcp_config).is_file(), "sync_script": Path(cfg.sync_script).is_file(),
               "providers": {"claude": lc.probe("claude"), "codex": lc.probe("codex")},
               "modes": {name: (root / ".claude/skills" / spec["skill"] / "SKILL.md").is_file() for name, spec in MODES.items()}}
-    try:
-        import dotenv  # noqa: F401 - transcribe.py imports it
-        report["transcribe_deps"] = True
-    except ImportError:
-        report["transcribe_deps"] = False
     if cfg.token:
         try:
             report["bot"] = "@" + Telegram(cfg.token).call("getMe")["username"]

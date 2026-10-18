@@ -2,8 +2,6 @@
 name: pattern
 description: "Capture an instance of a known failure pattern firing, or propose a new one. Use for '/pattern', 'I just did the X thing again', or when a debrief reveals a recurring mistake. Appends to the instance log in content/identity/blind_spots.md and refines the entry if warranted."
 argument-hint: "[pattern name or 'new']"
-model: opus
-effort: medium
 ---
 
 # Pattern

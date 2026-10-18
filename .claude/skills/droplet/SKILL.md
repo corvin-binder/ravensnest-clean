@@ -5,7 +5,7 @@ description: Operate an optional remote Ravensnest host or messaging bridge. Use
 
 # Remote host operations
 
-Treat every deployment as user-owned infrastructure. Host names, paths and services below are examples, not portable defaults.
+Treat every deployment as user-owned infrastructure. The bundled build in `.claude/vps/` sets defaults (paths under `/root`, the `remote-ravensnest` branch, the service names below); a deployment made another way may differ, so confirm before assuming.
 
 ## Establish the deployment
 
@@ -39,11 +39,46 @@ The sync pushes the remote branch with `--force-with-lease` after every rebase, 
 
 Only the repository's own `CLAUDE.md` and `.claude/` reach an agent on the host; user-global instructions and settings on a workstation do not travel. Keep every preference and guard hook in the repository.
 
-## Messaging bridge, tasks, and calendar
+## The bundled droplet
 
-The repository does not bundle a Telegram or other messaging daemon. Follow the selected bridge's upstream installation and security instructions, restrict it to the Ravensnest checkout, allowlist the user's account, and run it under a service manager with secrets in an ignored environment file.
+`.claude/vps/` holds a complete build for an Ubuntu 24.04 server, and `install_droplet.sh` applies it. It is idempotent, so it is also the repair path; SETUP.md §8 is the first-time walkthrough.
 
-It does bundle one optional chat-only bot, `.claude/tools/telegram_chat.py`, the phone form of `/local-conversation`: a conversational skill's text becomes the system prompt under the Brutus persona (`_prompts/persona_brutus.md`; optional, delete it for none), one model answers per chat through the Claude or ChatGPT subscription CLI with no tools, `/search` loads a read-only library dump into the chat, every chat is logged to `daily_logs/chats/`, and `/ingest` files one through a headless `/ingest` run. It needs its own bot token (`CHAT_TELEGRAM_BOT_TOKEN`) and allowlist (`CHAT_ALLOWED_USERS`) in an ignored environment file, or points `CHAT_BRIDGE_ENV` at the main bridge's file for the allowlist and transcription key. Any message can open with a model and an effort phrase (`Opus. High effort.`), which holds for the rest of that chat; `/chats` and `/ingest <n>` file a chat that already ended. A mode can take a question id (`/world_model_test Q-066`): the bot loads the question and the record around it, the model checks the answer against that record, and the ingest resolves the question and routes positions to `content/positions/`. The ingest run is told to route across facts, values, psychology, tasks and wisdom, keep assistant arguments out of the user's position, turn detours into Learning tasks, and commit. It can also speak first, sparingly: it reads today's calendar every few minutes and opens a `ravensnest: learning/…` block's session when it starts, asks once if a block went unused, and reminds once in the evening about unfiled chats, under quiet hours, a daily cap and a minimum gap (`CHAT_QUIET_HOURS`, `CHAT_PUSH_MAX_PER_DAY`, `CHAT_PUSH_MIN_GAP_MINUTES`; `CHAT_PROACTIVE=off` stops it). Every run it starts is a headless subscription run that strips `ANTHROPIC_API_KEY`. Run `python3 .claude/tools/telegram_chat.py doctor` before putting it under a service manager.
+| Piece | Where on the server | Source in the repo |
+|---|---|---|
+| Bridge: `claude-code-telegram`, pinned commit and dependencies | pipx venv `/root/.local/share/pipx/venvs/claude-code-telegram`, unit `claude-telegram.service` | `install_droplet.sh`, `bridge_constraints.txt`, `claude-telegram.service` |
+| Bridge patches | inside that venv's `site-packages/src/` | `bridge_patches.diff` |
+| Bridge config | `/root/claude-code-telegram/.env` (600), `mcp-servers.json` (written once from the Google values in `.env`) | `bridge.env.example` |
+| Chat bot | `ravensnest-chat.service`, token in `/root/claude-code-telegram/chat.env` | `.claude/tools/telegram_chat.py`, `chat.env.example` |
+| Git sync | the repo's `vps-pull.sh` / `vps-sync.sh`, switched on by `RAVENSNEST_REMOTE_SYNC=1` in the units; `ravensnest-sync.timer` every 10 minutes | `.claude/hooks/`, `ravensnest-sync.*` |
+| 03:00 review | `ravensnest-nightly.timer` → `nightly_review.sh`; log `.git/ravensnest-nightly.log` | `ravensnest-nightly.*`, `nightly_review.sh` |
+| 22:30 checklist | `ravensnest-evening.timer` → `evening_checklist_push.sh`; log `.git/ravensnest-evening.log` | `ravensnest-evening.*`, `evening_checklist_push.sh` |
+| Commit tier trailers | `.git/hooks/prepare-commit-msg` | `prepare-commit-msg` |
+
+The bridge loads its `.env` itself from the unit's working directory (pydantic-settings). A key takes effect only if it is a field of the bridge's `Settings` class; unknown keys are silently ignored. `CLAUDE_EFFORT` and the `TELEGRAM_COALESCE_*` keys exist only because the patch adds them. What the patch does:
+
+- `VOICE_PROVIDER=local` sends voice notes through the repo's `transcribe.py` (AssemblyAI, key from the bridge's `.env`), and the bot echoes the transcript before answering.
+- Telegram-split messages (over 4096 characters) are buffered and run as one prompt; a per-user lock keeps runs from overlapping.
+- Leading words switch the run: `new` starts a fresh session, `fable`/`opus`/`sonnet`/`haiku` set the model, `low|medium|high|extra high|max effort` sets the effort. The choice sticks until changed, restarted, or `new`.
+- Each run exports `RAVENSNEST_RUN_MODEL` / `RAVENSNEST_RUN_EFFORT`, so `run_tier.py` and the commit trailers know the tier.
+- A run that stopped early (max turns, budget, error) gets a "Run did not finish" banner instead of shipping its narration as the answer.
+- `httpx` logging is pinned to WARNING; upstream logged the bot token in every poll URL.
+
+A `pipx upgrade claude-code-telegram` wipes the patches. Re-run the installer with `RAVENSNEST_REINSTALL_BRIDGE=1` to return to the pinned commit and patch again; moving to a newer upstream means regenerating the diff against it first.
+
+Common operations, from the workstation:
+
+```bash
+H=root@<server>
+ssh $H 'systemctl status claude-telegram --no-pager'
+ssh $H 'journalctl -u claude-telegram -n 60 --no-pager'
+ssh $H 'journalctl -u claude-telegram --no-pager | grep "did not finish"'
+ssh $H 'systemctl list-timers "ravensnest-*" --no-pager'
+ssh $H 'git -C /root/projects/ravensnest status -sb'
+ssh $H 'bash /root/projects/ravensnest/.claude/vps/install_droplet.sh'   # repair
+ssh $H 'npm i -g @anthropic-ai/claude-code'                               # update Claude Code
+```
+
+The repo also bundles one optional chat-only bot, `.claude/tools/telegram_chat.py`, the phone form of `/local-conversation`: a conversational skill's text becomes the system prompt under the Brutus persona (`_prompts/persona_brutus.md`; optional, delete it for none), one model answers per chat through the Claude or ChatGPT subscription CLI with no tools, `/search` loads a read-only library dump into the chat, every chat is logged to `daily_logs/chats/`, and `/ingest` files one through a headless `/ingest` run. It needs its own bot token (`CHAT_TELEGRAM_BOT_TOKEN`) and allowlist (`CHAT_ALLOWED_USERS`) in an ignored environment file, or points `CHAT_BRIDGE_ENV` at the main bridge's file for the allowlist and transcription key. Any message can open with a model and an effort phrase (`Opus. High effort.`), which holds for the rest of that chat; `/chats` and `/ingest <n>` file a chat that already ended. A mode can take a question id (`/world_model_test Q-066`): the bot loads the question and the record around it, the model checks the answer against that record, and the ingest resolves the question and routes positions to `content/positions/`. The ingest run is told to route across facts, values, psychology, tasks and wisdom, keep assistant arguments out of the user's position, turn detours into Learning tasks, and commit. It can also speak first, sparingly: it reads today's calendar every few minutes and opens a `ravensnest: learning/…` block's session when it starts, asks once if a block went unused, and reminds once in the evening about unfiled chats, under quiet hours, a daily cap and a minimum gap (`CHAT_QUIET_HOURS`, `CHAT_PUSH_MAX_PER_DAY`, `CHAT_PUSH_MIN_GAP_MINUTES`; `CHAT_PROACTIVE=off` stops it). Every run it starts is a headless subscription run that strips `ANTHROPIC_API_KEY`. Run `python3 .claude/tools/telegram_chat.py doctor` before putting it under a service manager.
 
 For Google Tasks failures, separate three layers: MCP process startup, OAuth credential availability, and the Google account selected by the tool. Browser OAuth may require a local port-forward on a headless host. Never repair an account mismatch by copying an unrelated credential or by exposing a token. The usual account mismatch is the model filling the tool's account parameter with whatever address is ambient in context; setting `USER_GOOGLE_EMAIL` in the MCP server's own environment pins the right account. Check that line first when Tasks regresses.
 

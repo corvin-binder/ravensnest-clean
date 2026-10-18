@@ -1,8 +1,6 @@
 ---
 name: evening
 description: Evening debrief — processes a transcribed voice note into task updates, observations, people updates, and tomorrow's priorities. Use when the user provides an evening voice note transcription, says "evening debrief", or wants to process their end-of-day notes.
-model: opus
-effort: medium
 ---
 
 # Evening Debrief
@@ -143,7 +141,7 @@ Hand the voice note to `/track` to fill today's row in `content/tracking/daily/Y
 
 Division of labour when both run: `/evening` owns the routing (tasks, people, conditions, observations, `now.md`), `/track` owns the table only. Don't re-run `/conversation-log` — §Input already logged the note.
 
-The no-inference rule is absolute here: fill a metric only where the note actually speaks to that dimension, and mark the row `src: txt` so unmentioned flags stay blank rather than reading as no.
+The no-inference rule is absolute here: fill a metric only where the note actually speaks to that dimension (a range or vague answer on a dimension that was spoken to gets its midpoint or the anchor the wording maps to — `/track` §The rule that matters), and mark the row `src: txt` so unmentioned flags stay blank rather than reading as no.
 
 An evening note is briefing-shaped by definition, so it earns the follow-up in `/track` step 7: after the debrief summary, ask about the two to four most relevant gaps and stay in the exchange for as long as the user does. Place the questions after step 3, not here — the summary lands first, the conversation continues from it. Whatever comes back in that exchange routes normally; it is captured material, not just cell values.
 

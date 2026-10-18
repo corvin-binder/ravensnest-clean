@@ -25,10 +25,8 @@ Process a source file into the personal library. The default is personal library
 ### Step 0: If the source is an audio file, transcribe and dispose of the audio first
 
 When the argument is an audio file (`.ogg`, `.m4a`, `.wav`, `.mp3`, `.opus`, `.flac`, `.webm`) — e.g. a phone voice note in `content/phone_audio/` or the repo root:
-1. Transcribe it with `/transcribe` (`.claude/tools/transcribe.py`).
-2. Save the transcript into `content/zources/` as `YYYY-MM-DD_<descriptive_slug>.md` with frontmatter (`title`, `date`, `type: voice_note`, `source_audio`, `tags: [...]`). Do not leave the raw `transcript_<stem>.md` name or park it in the landing folder.
-3. Verify the transcript saved (non-empty), then **delete the source audio file**. Audio is disposable once transcribed.
-4. Proceed through Steps 1–6 below using the transcript as the source; it moves to `content/zources/processed/` at Step 2.
+1. Run `/transcribe` on it. It cannot see the chat, so pass along anything only the chat knows: someone is owed the recording (`keep audio`), the language, the speakers. It saves the transcript into `content/zources/` as `YYYY-MM-DD_<descriptive_slug>.md` with frontmatter, deletes the audio, and returns the path.
+2. Check the returned transcript exists and is non-empty, then proceed through Steps 1–6 below using it as the source; it moves to `content/zources/processed/` at Step 2.
 
 If the source was introduced through chat or Telegram, run `/conversation-log` first and preserve the raw user text in `daily_logs/YYYY-MM-DD.md`. For a file already in `content/zources/`, log the source path, timestamp, and topics rather than duplicating the full source; the raw file must remain available and greppable in `content/zources/processed/` after processing.
 

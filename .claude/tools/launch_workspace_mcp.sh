@@ -1,5 +1,5 @@
 #!/bin/sh
-# Launch the workspace-mcp server (Google Tasks + Calendar) for a harness that cannot expand
+# Launch the workspace-mcp server (Google Tasks + Calendar, Gmail read-only) for a harness that cannot expand
 # variables in its MCP config. Codex loads MCP servers only from ~/.codex/config.toml and takes
 # literal env values, so registering the server there directly would mean pasting the OAuth
 # secrets into a file outside this repo. Register this wrapper instead:
@@ -37,4 +37,4 @@ if [ -z "${GOOGLE_OAUTH_CLIENT_ID:-}" ] && [ -f "$CRED" ]; then
 fi
 
 UVX=$(command -v uvx || echo uvx)
-exec "$UVX" workspace-mcp --tools tasks calendar "$@"
+exec "$UVX" workspace-mcp --permissions tasks:full calendar:full gmail:readonly "$@"

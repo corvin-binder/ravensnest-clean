@@ -410,7 +410,7 @@ Audits a repo's Claude Code setup against best practices. Checks CLAUDE.md sizin
 
 #### `/transcribe`
 
-Transcribes audio files (.mp3, .m4a, .wav, .ogg, .flac, .webm) to markdown using the local `transcribe.py` script with AssemblyAI. Invoke when an audio file needs to be converted to text before processing. Requires `ASSEMBLYAI_API_KEY` in the environment.
+Transcribes audio files (.mp3, .m4a, .wav, .ogg, .flac, .webm) to markdown using the local `transcribe.py` script with AssemblyAI. Invoke when an audio file needs to be converted to text before processing. The only requirement is `ASSEMBLYAI_API_KEY` in `.env` (or the environment): the script is standard-library Python, so there is nothing to install.
 
 #### `/harness-check`
 
@@ -420,7 +420,9 @@ Errors are broken contracts. Warnings are evidence to inspect, not automatic aut
 
 #### `/droplet`
 
-Operator runbook for an optional remote host or messaging bridge — a small server that runs Claude Code against this repo so you can reach it from your phone. Treats every deployment as your own infrastructure: resolves host, branch, and service from your input or the `RAVENSNEST_*` variables, runs read-only checks first, and changes nothing unless asked. The bundled `vps-pull.sh` / `vps-sync.sh` hooks stay inert unless `RAVENSNEST_REMOTE_SYNC=1`. SETUP §8 describes the setup.
+Operator runbook for an optional remote host or messaging bridge — a small server that runs Claude Code against this repo so you can reach it from your phone. Treats every deployment as your own infrastructure: resolves host, branch, and service from your input or the `RAVENSNEST_*` variables, runs read-only checks first, and changes nothing unless asked. The bundled `vps-pull.sh` / `vps-sync.sh` hooks stay inert unless `RAVENSNEST_REMOTE_SYNC=1`.
+
+The whole server is bundled in `.claude/vps/`: `install_droplet.sh` builds an Ubuntu 24.04 droplet from the clone, installing Claude Code and the [`claude-code-telegram`](https://github.com/RichardAtCT/claude-code-telegram) bridge pinned to a tested commit, patched for voice notes through `transcribe.py`, split-message recombining, leading-word model and effort switches, run tiers and unfinished-run reporting. It also sets up the optional chat bot (`telegram_chat.py`), the git sync, the 03:00 `/nightly-review`, the 22:30 evening checklist and the firewall. You fill in two config files and log Claude in; SETUP §8 walks through it.
 
 #### `/commit`
 
@@ -592,7 +594,8 @@ ravensnest/
 │   │   ├── local_conversation.py         Runs the /local-conversation window and its transcripts
 │   │   ├── interview_drill.py            Runs the /interview-drill window, scheduling, and paste import
 │   │   ├── cleanup_google_drive_icon_files.sh   Optional macOS cloud-drive cleanup (SETUP §9)
-│   │   └── requirements.txt              Python deps for the tools
+│   │   └── requirements.txt              `requests` for google_workspace.py; transcription needs nothing
+│   ├── vps/                       Optional droplet: installer, bridge patch, units, env templates (SETUP §8)
 │   └── launchd/                   Template plist for the optional cleanup job
 │
 ├── .agents/skills                 Symlink → .claude/skills (lets OpenAI Codex share one skill set)
@@ -1039,7 +1042,8 @@ Installation lives in [Quick start](#quick-start). Beyond the runtime, everythin
 
 - [Claude Code](https://claude.com/claude-code) (primary runtime) or [OpenAI Codex](#cross-harness-claude-code-and-codex) (alternative, shares the same skills with no extra setup). Authenticating Claude Code needs a Claude Pro/Max subscription or Anthropic API access.
 - A Google account for `/sync` (Tasks) and `/calendar` (Calendar). `.mcp.json` already registers `workspace-mcp`; it needs `uv` installed and a Google OAuth client in the environment (SETUP §2–3). Without it, task-sync and calendar steps are skipped and everything else still works.
-- AssemblyAI API key (for `/transcribe`, optional)
+- AssemblyAI API key (for `/transcribe` and voice notes, optional). It is the only thing transcription needs.
+- A small Ubuntu server for phone access through Telegram (optional; `.claude/vps/install_droplet.sh`, SETUP §8)
 - Brave Search MCP server (for web-verified interactions, optional)
 - All skills ship in `.claude/skills/` and the rules in `CLAUDE.md` do the rest — no global install required
 

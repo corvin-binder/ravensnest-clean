@@ -31,9 +31,10 @@ Use it whenever that design work is requested. Ordinary skill execution and mech
 ## Skills and commands
 
 - Shared skills belong in the repository's canonical skill directory and must be exposed through `.agents/skills` for Codex.
-- Use only `name` and `description` in shared skill frontmatter. Put Codex UI metadata in `agents/openai.yaml`.
+- Shared skill frontmatter carries `name` and `description`. Claude-only keys (`model`, `effort`, `context`, `agent`, `background`, `argument-hint`) are optional extras Codex ignores, so the body must work without them. Put Codex UI metadata in `agents/openai.yaml`.
+- **Model pins.** An inline skill's `model`/`effort` governs the rest of the turn, not only the skill, so one pinned skill inside a multi-part message runs everything after it. Never pin an inline skill below Opus or below `high` effort (`validate_harness.py` errors on it); sessions should run Opus or better, so `model: opus` is only worth writing where a Fable session must be left (`/diagnose`). Mechanical work that should run cheaper becomes `context: fork` with its own `model`: the skill body is then the subagent's whole prompt, it sees none of the conversation, and the caller passes what it needs as arguments (`/transcribe`). Upward pins stay: `fable` on `/refactor`, and `effort: high` on the conversational modes, which the Telegram chat bot also reads as its per-mode setting.
 - Make descriptions specific enough to trigger on the relevant user language and file types.
-- Do not rely on Claude-only `model`, `effort`, `allowed-tools`, `$ARGUMENTS`, or shell-injection syntax in a shared workflow.
+- Do not rely on Claude-only `allowed-tools`, argument placeholders, or shell-injection syntax in a shared workflow.
 - Keep `.claude/commands/` only for Claude-specific commands. Promote cross-harness workflows to skills.
 - Every skill the repo uses lives in the repo. A personal skill with the same name overrides the project copy in Claude Code; remove it.
 

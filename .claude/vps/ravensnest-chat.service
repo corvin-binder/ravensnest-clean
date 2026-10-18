@@ -1,0 +1,26 @@
+[Unit]
+Description=ravensnest chat bot: skill-mode Telegram chats with one model (second bot, see /droplet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=HOME=/root
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/root/.local/bin
+Environment=PYTHONUNBUFFERED=1
+# The headless /ingest and /search runs the bot starts fire the repo's hooks; these switch on
+# the remote sync for them, and point the bot's own post-chat sync at the repo hook.
+Environment=RAVENSNEST_REMOTE_SYNC=1
+Environment=RAVENSNEST_REPO=/root/projects/ravensnest
+Environment=RAVENSNEST_REMOTE_BRANCH=remote-ravensnest
+Environment=CHAT_SYNC_SCRIPT=/root/projects/ravensnest/.claude/hooks/vps-sync.sh
+# CHAT_TELEGRAM_BOT_TOKEN lives here (600, never committed). ALLOWED_USERS and
+# ASSEMBLYAI_API_KEY are read from the main bridge's env file at run time.
+EnvironmentFile=/root/claude-code-telegram/chat.env
+WorkingDirectory=/root/projects/ravensnest
+ExecStart=/usr/bin/python3 /root/projects/ravensnest/.claude/tools/telegram_chat.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
