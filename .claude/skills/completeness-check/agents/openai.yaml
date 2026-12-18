@@ -1,0 +1,4 @@
+interface:
+  display_name: "Completeness check"
+  short_description: "Check a long message for dropped points"
+  default_prompt: "Use $completeness-check to verify every point of my long message was acted on and answered."

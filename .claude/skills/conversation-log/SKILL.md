@@ -1,6 +1,6 @@
 ---
 name: conversation-log
-description: "Append user-authored input — facts, thoughts, tasks, day dumps, people updates, state changes, answered questions, morning/evening notes, chat messages — to daily_logs/YYYY-MM-DD.md before routing it elsewhere. Use whenever substantive user input should stay searchable as raw reference."
+description: Append the user's substantive input verbatim to daily_logs/YYYY-MM-DD.md before routing it elsewhere.
 ---
 
 # Conversation Log
@@ -15,7 +15,7 @@ Use whenever the user shares substantive information or user-authored text is ab
 - Mood, energy, focus, body, health, or current-state signals
 - Reflections, patterns, lessons, uncertainties, questions
 - Preferences about how this repo or the agent should work
-- Answers in `content/_questions_library.md` before `/ingest` integrates them
+- Answers in `_questions_library.md` before `/ingest` integrates them
 - `/morning`, `/evening`, `/debrief`, `/ingest`, and `/incorporate` inputs, including text received through the Telegram bot
 - Original user-authored text that will be summarized, interpreted, or routed into structured files
 
@@ -49,12 +49,12 @@ Update `last_updated` on every append.
 
 ## Entry Format
 
-Use local time with offset. Keep entries compact but useful for future search.
+Use local time with offset, read from the clock (`TZ="${RAVENSNEST_TZ:-UTC}" date '+%H:%M %z'`, your time zone), never estimated. Keep the summary compact; the raw note is never shortened, excerpted or tidied, because it is the only copy of what the user said.
 
 ```markdown
 ## HH:MM +ZZZZ - <source> - <short title>
 
-Tags: comma, separated, topics
+Tags: names first (people, project slugs), then one to three domains, all from `_tags.md`
 Routing: task/person/now/wisdom/conditions/incorporate/none
 
 <Brief neutral summary, one to three sentences.>
@@ -85,6 +85,6 @@ For long multi-message dumps, either:
 
 Log broadly, promote narrowly.
 
-The daily log is enough for reference and search. It does not itself justify edits to `content/identity/`, `content/wisdom/`, `content/conditions/`, `content/people/`, `now.md`, or `content/tasks/todo.md`. After logging, route content through the normal workflow: tasks to `content/tasks/todo.md`, people facts to `content/people/`, state to `now.md`, patterns to `content/conditions/`, and self-model-shifting material through `/incorporate`.
+The daily log is enough for reference and search. It does not itself justify edits to `content/identity/`, `content/wisdom/`, `content/conditions/`, `content/people/`, `now.md`, or `content/tasks/todo*.md`. After logging, route content through the normal workflow: tasks to `content/tasks/todo*.md`, people facts to `content/people/`, state to `now.md`, patterns to `content/conditions/`, and self-model-shifting material through `/incorporate`.
 
 If a mention is ambiguous, preserve it in the daily log and summarize it as a candidate rather than promoting it.

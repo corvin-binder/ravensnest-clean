@@ -309,7 +309,7 @@ class GraderAndPasteTests(unittest.TestCase):
         self.assertNotIn("s-003", prompt)
         self.assertIn("drill-results", prompt)
         chat = ("Great session.\n```drill-results\n" + json.dumps({"results": [
-            {"id": "s-001", "asked": "What draws you to this job?", "answer": "Because voice.", "score": 1,
+            {"id": "s-001", "asked": "What draws you to this job?", "answer": "Because payments.", "score": 1,
              "feedback": "Too thin.", "model_answer": "I built...", "retry_answer": "I built payment systems.",
              "retry_score": 3, "retry_feedback": "Fixed."},
             {"id": "s-002", "answer": "I pushed back.", "score": 3},

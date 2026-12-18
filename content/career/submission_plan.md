@@ -1,7 +1,7 @@
 ---
 title: Submission Plan
-created: 2026-08-20
-last_updated: 2026-08-20
+created: YYYY-MM-DD
+last_updated: YYYY-MM-DD
 ---
 
 # Submission Plan — how to actually get these applications out

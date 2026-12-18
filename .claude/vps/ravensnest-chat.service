@@ -1,5 +1,5 @@
 [Unit]
-Description=ravensnest chat bot: skill-mode Telegram chats with one model (second bot, see /droplet)
+Description=ravensnest Brutus bot: the bot program as Brutus (optional steward chat, see /droplet)
 After=network-online.target
 Wants=network-online.target
 
@@ -8,17 +8,21 @@ Type=simple
 Environment=HOME=/root
 Environment=PATH=/usr/local/bin:/usr/bin:/bin:/root/.local/bin
 Environment=PYTHONUNBUFFERED=1
-# The headless /ingest and /search runs the bot starts fire the repo's hooks; these switch on
-# the remote sync for them, and point the bot's own post-chat sync at the repo hook.
+# Subagents and background Bash would otherwise run async and die when the turn's claude
+# process exits (/droplet §Model, effort, and subagents).
+Environment=CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
+Environment=DAILY_PERSONA=brutus
+# The runs the bot starts fire the repo's hooks; these switch on the remote sync for them, and
+# point the bot's own post-answer sync at the repo hook.
 Environment=RAVENSNEST_REMOTE_SYNC=1
 Environment=RAVENSNEST_REPO=/root/projects/ravensnest
 Environment=RAVENSNEST_REMOTE_BRANCH=remote-ravensnest
-Environment=CHAT_SYNC_SCRIPT=/root/projects/ravensnest/.claude/hooks/vps-sync.sh
+Environment=DAILY_SYNC_SCRIPT=/root/projects/ravensnest/.claude/hooks/vps-sync.sh
 # CHAT_TELEGRAM_BOT_TOKEN lives here (600, never committed). ALLOWED_USERS and
-# ASSEMBLYAI_API_KEY are read from the main bridge's env file at run time.
+# ASSEMBLYAI_API_KEY are read from Argus's .env at run time.
 EnvironmentFile=/root/claude-code-telegram/chat.env
 WorkingDirectory=/root/projects/ravensnest
-ExecStart=/usr/bin/python3 /root/projects/ravensnest/.claude/tools/telegram_chat.py
+ExecStart=/usr/bin/python3 /root/projects/ravensnest/.claude/tools/telegram_daily.py
 Restart=always
 RestartSec=10
 

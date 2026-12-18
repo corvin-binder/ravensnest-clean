@@ -1,13 +1,13 @@
 ---
 name: inquiry
-description: "Recursive project improvement through questions and usage tracking: maintains the 'Open — harness and repo' section of content/_questions_library.md and .claude/_usage_harness.md. Triggers: /inquiry, after /self-modify or /optimize-repo, or when the user corrects something, explicitly disagrees with an agent output, or says it was done wrong."
+description: Maintain harness questions and .claude/_usage_harness.md. Use after /self-modify or when the user corrects how something was done.
 ---
 
 # Inquiry
 
 Two surfaces:
 
-- **Harness questions** live in `content/_questions_library.md` under `## Open — harness and repo`, Q-numbered in the same format as the content questions (`### Q-NNN OPEN — title -> target`, then a blank `**A:**` slot). One file, one place the user answers; `/weekly-review` presents them, `/ingest` integrates the answers, and answered ones move to the archive block at the bottom of that file. If the section does not exist yet, add it above the archive block.
+- **Harness questions** live in the question queue beside the content questions, Q-numbered in the same format (`### Q-NNN OPEN — title -> target`, then a blank `**A:**` slot): in `content/_questions_backlog.md` under `## Open — harness and repo` by default, and in the front file `content/_questions_library.md` when the question is one that several skills or a standing rule depend on and it outranks one of the eight there. `/weekly-review` presents them, `/ingest` integrates the answers and moves them to `content/_questions_archive.md`.
 - **`.claude/_usage_harness.md`** is the curated record of how the project is used. It is agent-facing; the user does not read it.
 
 ## Questions

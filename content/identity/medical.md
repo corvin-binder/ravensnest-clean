@@ -1,7 +1,9 @@
 ---
 title: Medical
+purpose: "The user's diet, allergies and medical history, read before any health, food or physical-planning recommendation."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [health]
 ---
 
 # Medical

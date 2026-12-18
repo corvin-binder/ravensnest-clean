@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ledger"
+  short_description: "Keep a project's decisions as ratified entries with relations"
+  default_prompt: "Use $ledger to file what I just decided into this project's ledger and show me what waits on my word."

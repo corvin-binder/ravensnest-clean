@@ -1,7 +1,9 @@
 ---
 title: Recurring Tasks
+purpose: "Recurring task definitions with frequency and next due date, read on session start and task sync to create due instances."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [routines]
 ---
 
 # Recurring Tasks

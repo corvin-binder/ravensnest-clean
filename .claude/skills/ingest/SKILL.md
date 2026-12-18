@@ -1,18 +1,20 @@
 ---
 name: ingest
-description: Integrate answered `content/_questions_library.md` entries or route a `content/zources/` source file. Invoke with no argument for questions or with a path for files.
+description: "/ingest integrates answered questions from content/_questions_library.md; /ingest @file routes a source from content/zources/."
 ---
 
 ## Mode 1: Questions integration (no argument)
 
-Read `content/_questions_library.md`. For each question with status ANSWERED:
+Read `content/_questions_library.md` (the front: at most eight open questions and the answered ones) and check `content/_questions_backlog.md` for slots the user filled there. For each question with status ANSWERED:
 1. Run `/conversation-log` before writing structured outputs: append the raw question heading, prompt, target, and answer text to `daily_logs/YYYY-MM-DD.md` under source `questions`. This preserves the user's original wording before `content/_questions_library.md` is marked integrated.
 2. Read the question, the answer, and the target file(s)
 3. Write the content into the target file's existing structure naturally — don't paste raw answers
+   Where the answer corrects or sharpens what the file already says, rewrite that passage to the current truth rather than appending a revision ("previously," "updated to," "turns out"); see CLAUDE.md §Write the current truth, not the revision.
 4. Update `last_updated` in the target file's frontmatter
-5. Mark the question as INTEGRATED in `content/_questions_library.md`
-6. If the answer surfaces a new gap, add a new OPEN question
-7. If the answer updates `content/wisdom/`, `content/identity/habits.md`, `content/identity/blind_spots.md`, `content/identity/values_and_goals.md`, or `content/conditions/`, read `content/wisdom/morning_repetition.md` and add/update a card only if the material should recur in morning briefings
+5. Mark the question `INTEGRATED <date>` with an italic line saying where it went, and move it to the top of `## Integrated` in `content/_questions_archive.md`
+6. If the answer surfaces a new gap, add a new OPEN question to the backlog, or to the front file if it outranks one of the eight there (that one then moves to the backlog). Number it after the highest `Q-###` in any of the three files
+7. If the front file now holds fewer than eight open questions, promote the highest-leverage ones from the backlog
+8. If the answer updates `content/wisdom/`, `content/identity/habits.md`, `content/identity/blind_spots.md`, `content/identity/values_and_goals.md`, or `content/conditions/`, read `content/wisdom/morning_repetition.md` and add/update a card only if the material should recur in morning briefings
 
 After all questions are processed, confirm how many were integrated.
 
@@ -28,7 +30,7 @@ When the argument is an audio file (`.ogg`, `.m4a`, `.wav`, `.mp3`, `.opus`, `.f
 1. Run `/transcribe` on it. It cannot see the chat, so pass along anything only the chat knows: someone is owed the recording (`keep audio`), the language, the speakers. It saves the transcript into `content/zources/` as `YYYY-MM-DD_<descriptive_slug>.md` with frontmatter, deletes the audio, and returns the path.
 2. Check the returned transcript exists and is non-empty, then proceed through Steps 1–6 below using it as the source; it moves to `content/zources/processed/` at Step 2.
 
-If the source was introduced through chat or Telegram, run `/conversation-log` first and preserve the raw user text in `daily_logs/YYYY-MM-DD.md`. For a file already in `content/zources/`, log the source path, timestamp, and topics rather than duplicating the full source; the raw file must remain available and greppable in `content/zources/processed/` after processing.
+If the source was introduced through chat or Telegram, run `/conversation-log` first and preserve the raw user text in `daily_logs/YYYY-MM-DD.md`. For a file already in `content/zources/`, log the source path, timestamp, and topics rather than duplicating the full source; the raw file must remain available and greppable in `content/zources/processed/` after processing. When writing what the user said into any file, keep their wording and their hedges as `/incorporate` §Core principle sets out ("What the user said travels as they said it").
 
 ### Step 0.5: Calibrate long introspective sources
 
@@ -36,7 +38,7 @@ Before classifying a long narration, therapy/debrief transcript, or introspectiv
 
 ```markdown
 > **Calibration.** Recorded YYYY-MM-DD.
-> State/context: <only what the user or source states>.
+> State/context: <only what the user or the source states>.
 > Limitations: <state-coloring, missing context, or "state not reported">.
 ```
 
@@ -44,7 +46,7 @@ Do not infer a mood, diagnosis, or stable trait. Preserve the raw body unchanged
 
 ### Step 1: Classify the content
 
-Read the file. Determine what kind of content it is:
+Read the file. Determine what kind of content it is. Apply the escalation rule (Step 5) before writing anything in Step 3: material bound for interpretive files goes through `/incorporate`, not through a direct write.
 
 | Content type | Destination |
 |---|---|
@@ -53,7 +55,7 @@ Read the file. Determine what kind of content it is:
 | New information about a person in the user's life | `content/people/[category]/firstname_lastname.md` (or `content/people/[category]/firstname.md` if unambiguous) |
 | A settled principle or hard-won lesson | `content/wisdom/principles.md` or `content/wisdom/lessons.md` |
 | The user's view on a topic in the world (from a model check, a debate, a chat, a voice note) | `content/positions/position_<topic>.md`, checked against related positions for tensions (see `content/positions/_index.md`); value-level conclusions also to `content/identity/stated_values.md` |
-| An actionable item | `content/tasks/todo.md` |
+| An actionable item | `content/tasks/todo*.md` |
 | A detour in a conversation — a side topic, a question parked for later, a model to test — that deserves its own session | the Learning section of `content/tasks/todo.md` while it holds fewer than five, otherwise *Queued sessions* in `content/tasks/projects/learning_queue.md` (see `content/tasks/_index.md` §Learning) |
 | Mixed (most transcripts) | Route each signal to its domain; one source can produce multiple outputs |
 
@@ -61,7 +63,7 @@ Read the file. Determine what kind of content it is:
 
 ### Step 2: Move the source file
 
-If the source is in `content/zources/` (not already in `content/zources/processed/`), move it to `content/zources/processed/` after processing.
+If the source is in the root of `content/zources/`, move it to `content/zources/processed/` after processing and set `integration: conversation` and `authorship:` in its frontmatter: this pass routes what the source plainly says, so it waits there for a deeper one. When the run escalates to `/incorporate`, that skill moves the source to the `integrated` folder of `content/zources/` instead.
 
 ### Step 3: Write outputs
 
@@ -94,7 +96,7 @@ For sources that do not trigger the escalation rule below: if the processing wro
 
 If the source touches values, motivations, psychological patterns, self-claims, or stated-vs-revealed contradictions — anything destined for interpretive files; the authoritative trigger list lives in `/incorporate`'s "When to use this skill" — do NOT write to those files directly. Run `/incorporate` (autonomous mode) directly on the source. It runs autonomously, writes the log entry to `_log/incorporate/`, and produces a chat summary. Don't ask first.
 
-Layer 1–only signals (a task, a contact update, a passing observation, a medical fact) do not need escalation. Process them as before.
+Layer 1–only signals (a task, a contact update, a passing observation, a medical fact) do not need escalation. Process them directly.
 
 ### Step 6: Offer follow-on actions
 

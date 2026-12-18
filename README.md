@@ -6,7 +6,7 @@ This is not a diary, not a note-taking app, not a chatbot wrapper. It's a struct
 
 Currently runs on [Claude Code](https://claude.com/claude-code). A framework-independent version is [in development](#roadmap-framework-independent-runtime) that will provide identical functionality through direct LLM calls and code, without dependence on any specific product.
 
-> **This is a blank template.** Every content file ships as a skeleton with bracketed guidance instead of real data — clone it and fill it in with your own life. The structure, skills, and operating rules are ready to use as-is. See [Quick start](#quick-start) to get running, then [Setting it up](#setting-it-up-from-blank-to-yours) to fill it with your life.
+> **This is a blank template.** Every content file ships as a skeleton with bracketed guidance instead of real data — clone it and fill it in with your own life. The structure, skills, and operating rules are ready to use as-is. See [Quick start](#quick-start) to get running: the first thing you run is `/onboard`, which walks you through making it yours. [Setting it up](#setting-it-up-from-blank-to-yours) explains what it fills and how the library keeps growing afterwards.
 
 ---
 
@@ -17,6 +17,7 @@ Currently runs on [Claude Code](https://claude.com/claude-code). A framework-ind
 - [Staying current with the template](#staying-current-with-the-template)
 - [How it works](#how-it-works)
 - [The operating persona](#the-operating-persona)
+- [The steward (optional)](#the-steward-optional)
 - [Common use cases](#common-use-cases)
 - [Skills — full reference](#skills--full-reference)
 - [Repository structure](#repository-structure)
@@ -67,7 +68,9 @@ This gets a working system running. It starts empty — the next section fills i
 
    It reads `CLAUDE.md` on launch, so it already knows the rules and the skills.
 
-5. **Try it.** Run `/morning` for a day-start briefing, or just start talking. The structure responds; the content is still blank. You fill that in next.
+5. **Run `/onboard`.** It is a conversation, one step at a time: it checks that your copy is private, writes your name, time zone and current focus into the first files, lets you keep, rewrite or drop the assistant's persona, asks whether you want the optional steward (the default is no), goes through the integrations you might want (Google, transcription, search, the Telegram bots) and the modules you can delete, and starts the first fill. It writes as it goes, deletes nothing without your yes, and can be stopped and resumed.
+
+6. **Then use it.** `/morning` for a day-start briefing, or just start talking.
 
 Prefer OpenAI Codex? It uses the same files and skills after you trust the repository and review its hooks — see [Cross-harness](#cross-harness-claude-code-and-codex). The examples below use Claude Code's `/command` syntax.
 
@@ -75,7 +78,7 @@ Prefer OpenAI Codex? It uses the same files and skills after you trust the repos
 
 ## Setting it up: from blank to yours
 
-The scaffolding ships complete: folder structure, an optional persona, every skill, the rules in `CLAUDE.md` and `_prompts/context_repo_structure.md`. What's empty is everything about you. Each content file is a skeleton with headers and frontmatter in place and `[bracketed guidance]` where your data goes. There are two ways to fill it, and the first is faster.
+The scaffolding ships complete: folder structure, an optional persona, an optional steward, every skill, the rules in `CLAUDE.md` and `_prompts/context_repo_structure.md`. What's empty is everything about you. Each content file is a skeleton with headers and frontmatter in place and `[bracketed guidance]` where your data goes. `/onboard` seeds the first files and offers both ways of filling the rest; the first is faster.
 
 ### The fast path: dump what you have, let the system file it
 
@@ -99,7 +102,7 @@ If you'd rather write directly, fill these three in order. Each buys a lot for l
 
 Then start talking. The questions loop, `/weekly-review`, and the mode skills enrich the rest as you go. Don't fill everything at once. The skeletons in `content/identity/`, `content/conditions/`, `content/history/`, `content/wisdom/`, and `content/projects/_template/` show what each file turns into.
 
-Modules you can delete if they don't apply: `content/career/` (job search), `content/identity/integrations/` (the sibling repos `company-lib` and `writing-lib`, which the integration docs reference but nothing requires), and `content/system_design/` (design frames only `/elevate` and `/refactor` read). `content/tracking/` stays, but trim `content/tracking/tracking_schema.md` to the columns you will actually fill — onboarding question Q-004 in `content/_questions_library.md` is where you decide.
+Modules you can delete if they don't apply, and `/onboard` asks about each: `content/career/` (job search, with `/career-application` and `/interview-drill`), `content/identity/integrations/` (the sibling repos `company-lib` and `writing-lib`, which the integration docs reference but nothing requires), `content/system_design/` (design frames only `/elevate` and `/refactor` read), `content/books/` and `content/personal_admin/`. `content/tracking/` stays, but trim `content/tracking/tracking_schema.md` to the columns you will actually fill; `/onboard` walks through it with you, and onboarding question Q-004 in `content/_questions_library.md` is the same decision.
 
 ---
 
@@ -168,13 +171,15 @@ One skill source of truth, two runtimes — no duplication. Everything in this R
 
 There is one assistant, not a roster, and the harness calls it **Argus**. Skills are *modes* of that one assistant: brainstorming, therapy, challenge, decision support, teaching, writing, sync, review, and capture all run as the same assistant, using the relevant skill.
 
-### Giving it a name and a personality (optional)
+### A name and a personality (optional, chosen at onboarding)
 
-You can give the assistant you talk to a name and a personality of your own, but you don't need to. By default it has none: file work (capture, routing, sync, tasks, lookups, edits) runs in the plain voice below and just gets done. When an exchange turns into an actual conversation, such as you thinking out loud, talking something through, asking what it thinks, or running a conversational skill like `/therapy` or `/cmv`, it reads `_prompts/persona_argus.md` and talks as that character until the exchange goes back to file work.
+You can give the assistant you talk to a name and a personality of your own, but you don't need to. File work (capture, routing, sync, tasks, lookups, edits) always runs in the plain voice below and just gets done. When an exchange turns into an actual conversation, such as you thinking out loud, talking something through, asking what it thinks, or running a conversational skill like `/therapy` or `/cmv`, it reads `_prompts/persona_argus.md` if that file exists and talks as that character until the exchange goes back to file work.
 
-The template ships one persona there as a starting point: Argus, an octopus that keeps every thread in hand and connects what you say now to what's on record, warm in a competent way. Make it yours. Change the name, rewrite the character, or delete the file, and the assistant simply stays in the plain voice. If you rename the file, update the pointer in `CLAUDE.md` §Operating Identity. A few skill labels still say "Argus" (calendar blocks are "Argus blocks"); that is a label, not a personality, and nothing depends on it. The optional Telegram chat bot reads its own persona file, `_prompts/persona_brutus.md` (Brutus, a sphinx), which is optional in the same way.
+The template ships one persona there as a starting point: Argus, an octopus that keeps every thread in hand and connects what you say now to what's on record, warm in a competent way. `/onboard` offers three choices: keep it as shipped, rewrite it with you (a new name, a new character, the same file), or delete the file, after which the assistant stays in the plain voice everywhere. A few skill labels still say "Argus" (calendar blocks are "Argus blocks"); that is a label, not a personality, and nothing depends on it.
 
-Earlier versions of this template split the assistant into three characters with handoff rules between them. That got deleted, and the deletion is worth explaining: the roles spent tokens performing a personality switch that the skill invocation already implied, and the handoff protocol created a decision the user had to make before getting an answer. A single persona that only shows up when there is actually a conversation keeps what made the characters worth having, without paying for it on every file edit.
+If you run the optional Telegram bots, the Cronos bot is a second Argus chat with its own voice, `_prompts/persona_cronos.md`, optional in the same way. Brutus is not a persona of the assistant at all: it is the optional steward, described in the next section.
+
+The design choice behind a single conditional persona: a roster of characters with handoff rules spends tokens performing a personality switch that the skill invocation already implies, and makes you choose a character before you get an answer. One persona that only shows up when there is actually a conversation keeps what a character is worth, without paying for it on every file edit.
 
 ### Voice
 
@@ -194,6 +199,7 @@ The mode sets the register, with or without a persona:
 | Challenge and reasoning (`/cmv`, `/decide`, `/teach`) | Direct and willing to reject a weak premise. Operates at your level, skips basics, says "that's comfortable, not honest" when it is. |
 | Writing (`/write`, `/writing-style`) | Follows the style rules and preserves your ideas and voice rather than replacing them. |
 | Explicit pushback (`/disagreement`) | Treats disagreement as a live epistemic event — neither capitulating nor arguing reflexively. |
+| Outside check on costly advice (`/external-review`) | Holds a costly or unusual recommendation and gives you a self-contained prompt to run in a fresh ChatGPT or Claude chat, so the decision rests on an independent read, not only on the agent's. |
 
 ### What holds regardless of mode
 
@@ -205,7 +211,19 @@ The operational guarantees are infrastructure, not personality. They fire whiche
 - Project lifecycle: `overview_<slug>.md` / `plan_<slug>.md` / `progress_<slug>.md` stay aligned with project tasks.
 - Never write to identity files unasked; route interpretive claims through `content/_questions_library.md` or `/incorporate`.
 - Raw user input lands in `daily_logs/` via `/conversation-log` before it gets routed anywhere.
-- Ask before deleting files. Commit only when asked.
+- Ask before deleting files. Commit each unit of work as it is done; pushing waits for you unless desk sync is on (SETUP §10).
+
+---
+
+## The steward (optional)
+
+Brutus, the steward, is an opt-in feature you choose at `/onboard`; the default is to go without one. It is not a mode of the assistant. It is a second, persistent identity with its own system prompt and its own memory and writing space in `_steward/`:
+
+- **Its own memory.** `_steward/` holds the steward's core in its own words (`soul_steward.md`), its commitments to you, its standing positions, digests of past conversations, a journal, and every exchange with you verbatim in `_steward/chat/`. It ships blank: the steward writes these itself, starting in its first conversation with you. You read the folder; you don't edit it, and when you want something there changed, you tell Brutus. `_steward/CLAUDE.md` is the agreement between the two of you, and you can change any point of it when you adopt it.
+- **One identity, several seats.** At the desk, `/brutus` opens a chat window on the open conversation (`python3 .claude/tools/steward.py launch` does the same in a terminal). If you run the server, Brutus also has its own Telegram chat and a night run in which it decides what to read, think about and write, and what to raise with you. Every seat continues the same conversation.
+- **Principles that hold.** What the steward has written down holds in its own sessions until it is persuaded otherwise; it declines openly and argues rather than obstructs. The library stays yours: ordinary sessions do whatever you ask, and other runs leave `_steward/` alone except for notes in `_steward/inbox_steward.md`.
+
+It suits someone who wants a long-running counterpart with continuity and opinions of its own, and it costs model usage, since it runs on a capable model at high effort. Without `_steward/prompt_steward.md` every steward path in the harness is a no-op, so skipping it costs nothing; `/onboard` removes the scaffold, the `/brutus` skill and `_prompts/persona_brutus.md` on your yes, and turning it on later means copying them back from the template.
 
 ---
 
@@ -220,6 +238,9 @@ What you'll actually reach for, day to day. Each links to a skill; the [full ref
 - **Prepare for something.** `/brief [name]` before you see a person; `/prep [situation]` before a pitch, negotiation, or hard conversation.
 - **Think it through.** `/decide` for a structured choice, `/cmv` to have a belief challenged, `/therapy` for emotional patterns, `/teach` to learn a topic, `/brainstorm` to generate ideas.
 - **Feed the library.** `/ingest` and `/incorporate` work raw sources into the system, `/wisdom` records a principle or lesson, `/weekly-review` runs the weekly check-in.
+
+- **Find something.** Ask; the agent reads the file the router in `_index.md` names, or runs `library_find.py topic <subject>` to gather everything on one subject.
+- **Just talk.** `/talk` holds all filing until you say so; `/close-chat` makes sure a long chat's content is in the files before you abandon it.
 
 You don't pick a personality. The skill you invoke sets the mode: ask for a task and you get the efficient register, ask for a challenge and you get the direct one. The persona, if you keep one, shows up when you're actually talking.
 
@@ -303,14 +324,14 @@ Ends by setting `last_reviewed` to today's date in `now.md` frontmatter.
 
 #### `/sync`
 
-Full bidirectional sync between `content/tasks/todo.md` and Google Tasks via the workspace MCP server.
+Full bidirectional sync between the task list (`content/tasks/todo.md`, `todo_active.md` and `todo_backlog.md`) and Google Tasks, via the workspace MCP server or `google_workspace.py` where MCP is absent. It starts from `google_workspace.py tasks check`, a drift report read straight from the Google API.
 
-On first use, `/sync` resolves the account, discovers or creates the six lists, reconciles existing Google tasks, and initializes the ignored `.sync_state.json`. Ambiguous matches are confirmed rather than duplicated. Without Google, local completions, recurring tasks, and backlog triggers still run; unsent changes are recorded for the next connected sync.
+On first use, `/sync` resolves the account, discovers or creates the lists, reconciles existing Google tasks, and initializes the ignored `.sync_state.json`. Ambiguous matches are confirmed rather than duplicated. Without Google, local completions, recurring tasks, and backlog triggers still run; unsent changes are recorded for the next connected sync.
 
 **Pull phase (Google → local):**
 1. Read `content/tasks/.sync_state.json` for list IDs and last sync time
-2. Fetch all tasks from 6 Google Tasks lists (Today, Urgent, Active, Backlog, Learning, Blocked)
-3. Compare: completed in Google → archive locally. Moved between lists → update section. New tasks → add to `todo.md` with enrichment. Updated → update local metadata.
+2. Fetch all tasks from the Google Tasks lists, one per section (Today, Urgent, Active, Backlog, Learning, Blocked, Checklist, and Work and Writing if you use them)
+3. Compare: ticked in Google → archive locally (`tasks close-ticked`). Moved between lists → update section. New tasks typed on the phone → file and describe them the same turn. Updated → update local metadata.
 4. Check `content/tasks/recurring_tasks.md` for due recurring tasks → create instances if needed
 
 **Push phase (local → Google):**
@@ -327,7 +348,7 @@ On first use, `/sync` resolves the account, discovers or creates the six lists, 
 
 #### `/ingest`
 
-Integrate answered questions from `content/_questions_library.md` into their target files. Reads each ANSWERED question, writes the content into the target file naturally (not raw paste), updates target frontmatter `last_updated`, marks the question as INTEGRATED. If the answer surfaces a new gap, adds a new OPEN question.
+Two modes. With no argument, it integrates answered questions from `content/_questions_library.md` and `content/_questions_backlog.md` into their target files: reads each answer, writes the content into the target file naturally (not raw paste), updates the target's `last_updated`, and moves the question to `content/_questions_archive.md` as INTEGRATED. If the answer surfaces a new gap, it adds a new OPEN question. With a file (`/ingest @content/zources/<file>`), it routes a raw source into the library and moves it to `content/zources/processed/`, handing deep material to `/incorporate`.
 
 #### `/write [topic, outline, or transcript]`
 
@@ -348,6 +369,23 @@ Prompt engineering — create optimized LLM prompt templates for *other* systems
 **From transcripts:** Extract core intent from spoken rambling. Resolve contradictions. Identify implicit requirements. Ask about genuine ambiguities.
 
 **Output:** Final prompt in code block, followed by design notes (key decisions, potential failure modes, suggestions for testing).
+
+#### `/social-coach [question, transcript, or account]`
+
+Social skill coaching: how interaction works (status, credibility, rapport, interviews, meetings, entering a new circle, handling pushback, recovering from a flop), and turn-by-turn analysis of a real exchange you paste or describe, with concrete moves to practice.
+
+#### `/world-model-test [topic or position]`
+
+Model checks by topic. Tests your unaided recall and understanding of a subject, or clarifies and challenges a position you hold, then files the resulting understanding, the corrections you accepted, and the questions left open. Runs inline or in a `/local-conversation` window. To learn from scratch use `/teach`; to argue a side, `/cmv`.
+
+#### `/talk`
+
+Conversation first, filing at the end. Nothing is logged or routed while you talk; when you say to file it, the conversation is captured the normal way, and when you say to drop it, nothing is. Works at the desk and in every bot chat.
+
+### Setup and the steward
+
+- **`/onboard`** — the first-run walkthrough: a private copy, your basics and time zone, the optional persona and steward, integrations, modules to keep, the first fill. Run it right after the first launch; it can be resumed.
+- **`/brutus`** — opens the desk window on the steward's open conversation, the same one as its Telegram chat. Only for a library that keeps a steward (see [The steward](#the-steward-optional)).
 
 ### Rituals and capture (repo skills)
 
@@ -370,15 +408,19 @@ Day-rhythm and capture skills that keep the library current.
 - **`/conversation-log`** — appends substantive user input verbatim to `daily_logs/YYYY-MM-DD.md` before anything routes it. The raw reference layer: log broadly, promote narrowly. Runs before or alongside `/morning`, `/evening`, `/debrief`, `/ingest`, and `/incorporate`.
 - **`/morning-deck`** — monthly curation of `content/wisdom/morning_repetition.md`, the spaced-repetition deck `/morning` draws from. Adds cards for newly integrated material, revises cards whose sources moved, retires the stale ones, and keeps the active set in the 15–35 range.
 - **`/disagreement`** — the protocol for when you explicitly push back on something the agent said. Treats disagreement as a live epistemic event: decide whether to hold the position, revise it, or update the repo — and make any replaced misconception explicit rather than quietly swapping it out.
+- **`/external-review`** — the hold-and-check protocol for costly real-world advice. When a recommendation is expensive, unusual, or contradicts earlier research, your stated preferences, or a professional's advice, the agent holds it and writes a self-contained prompt for an independent check in a fresh chat with no access to your library. It also counts the social cost of extra follow-ups (one more question to a doctor or recruiter is not free) and leaves the decision with you.
 - **`/career-application`** — CVs, cover letters, motivation letters, and application answers in `content/career/applications/`. Loads the career library as evidence, preserves your language and decisions, and never drafts from the target artifact alone. See `content/career/application_playbook.md`.
 - **`/local-conversation`** — opens a separate chat window for interview practice, role-play, or a focused discussion, with the library context and model chosen up front, and ingests the transcript when it ends. Useful when you want the practice session itself kept out of the main working session.
+- **`/close-chat`** — closes out a long chat: checks every turn against the files, files what exists only in the chat (your words, the agent's analysis, subagent reports, verified facts, open questions), and writes the pickup state so another agent can continue cold.
+- **`/completeness-check`** — a fresh-context subagent checks that every point of a long, multi-part message was acted on and answered, and for project input that every claim landed precisely in the project's files. A hook arms it on messages with 500 or more of your own words; you can also call it by hand.
+- **`/ledger`** — keeps a project's decisions, constraints, facts, assumptions and open questions as single entries with relations (rests on, replaces, contradicts). What you plainly settle in your own words holds at once; the ambiguous or summarised waits in a review file for your word. Projects that keep one are listed in `.claude/ledgers.json`.
 - **`/interview-drill`** — spaced-repetition drill over a per-round markdown question bank: asks a random phrasing, grades each answer bluntly against the card's ingredients and traps, makes you retry weak answers, and reschedules each card SM-2 (Anki) style. State and an append-only attempt log sit next to the bank; a paste-into-any-LLM export/import covers drilling elsewhere.
 
 ### Periodic deep review
 
 - **`/elevate`** — the model-drop review. When a new model lands, the repo's prompts were tuned for a mind that no longer runs here, and there is new capability available to re-read the whole corpus. `/elevate` researches the new model, writes a fresh design frame into `content/system_design/<date>/`, then sweeps harness and content for inconsistencies, scaffolding the model no longer needs, vestigial references, buried gems, and cross-domain insights. Run once per model generation, not on a schedule.
 
-- **`/nightly-review`** — the second pass over everything a fast run wrote. In `review` mode (unattended, on a schedule) it audits the day's fast- and standard-tier commits against the raw daily log, fixes what was mis-routed or missed, and queues the high-leverage items — with questions — in `content/synthesis/queue_deep_integration.md`. In `integrate` mode it takes those answers and runs the deep integration pass. Only worth wiring up if you run the library from a phone or a server; see Run tiers below.
+- **`/nightly-review`** — the second pass over everything a fast run wrote. In `review` mode (unattended, at 03:00 on the server) it audits the day's fast- and standard-tier commits against the raw daily log, reads every long message of the day a second time against what was filed from it, fixes what was mis-routed or missed, and queues the high-leverage items — with questions — in `content/synthesis/queue_deep_integration.md`. In `handoffs` mode it does the tasks the bot chats left for the desk that need no one present. In `integrate` mode it takes your answers and runs the deep integration pass. If the library keeps a steward, the review also audits what Brutus filed. Only worth wiring up if you run the library from a phone or a server; see Run tiers below.
 
 ### Utility skills (bundled)
 
@@ -386,7 +428,7 @@ These cross-cutting skills ship in `.claude/skills/` so the clone works standalo
 
 #### `/napkin`
 
-Per-repo operational runbook at `.claude/napkin.md`. Curated whenever it's read; `/morning` and `/startup` both do it. Contains gotchas, tool quirks, project-specific knowledge — things you'd forget between sessions. On every read: curate (remove stale entries, merge duplicates, re-sort by importance, max 10 items per category, drop anything that belongs in CLAUDE.md or `.claude/_usage_harness.md`). Add entries when hitting something surprising that will recur.
+Per-repo scratch layer at `.claude/napkin.md` for operational gotchas that have no better home yet: tool quirks, sandbox traps, environment hazards. Read when a ritual or skill names it; curated at the desk by folding each entry into its proper home (a skill, `CLAUDE.md`, `.claude/_usage_harness.md`) or deleting it.
 
 #### `/inquiry`
 
@@ -420,9 +462,9 @@ Errors are broken contracts. Warnings are evidence to inspect, not automatic aut
 
 #### `/droplet`
 
-Operator runbook for an optional remote host or messaging bridge — a small server that runs Claude Code against this repo so you can reach it from your phone. Treats every deployment as your own infrastructure: resolves host, branch, and service from your input or the `RAVENSNEST_*` variables, runs read-only checks first, and changes nothing unless asked. The bundled `vps-pull.sh` / `vps-sync.sh` hooks stay inert unless `RAVENSNEST_REMOTE_SYNC=1`.
+Operator runbook for the optional server — a small Ubuntu box that runs Claude Code against this repo so you can reach it from your phone. Treats every deployment as your own infrastructure: resolves host, branch, and service from your input or the `RAVENSNEST_*` variables, runs read-only checks first, and changes nothing unless asked. The bundled `vps-pull.sh` / `vps-sync.sh` hooks stay inert unless `RAVENSNEST_REMOTE_SYNC=1`.
 
-The whole server is bundled in `.claude/vps/`: `install_droplet.sh` builds an Ubuntu 24.04 droplet from the clone, installing Claude Code and the [`claude-code-telegram`](https://github.com/RichardAtCT/claude-code-telegram) bridge pinned to a tested commit, patched for voice notes through `transcribe.py`, split-message recombining, leading-word model and effort switches, run tiers and unfinished-run reporting. It also sets up the optional chat bot (`telegram_chat.py`), the git sync, the 03:00 `/nightly-review`, the 22:30 evening checklist and the firewall. You fill in two config files and log Claude in; SETUP §8 walks through it.
+The whole server is bundled in `.claude/vps/`: `install_droplet.sh` builds an Ubuntu 24.04 droplet from the clone, installing Claude Code and up to three Telegram bots that run one program, `.claude/tools/telegram_daily.py`: Argus (the main chat, with voice notes, leading-word model and effort switches, reminders, and optional spoken answers), Cronos (morning and evening check-ins with a deadline) and Brutus (the steward's chat, only with a steward). It also sets up the git sync, the 03:00 `/nightly-review` with the outreach curation, the evening checklist when Cronos is off, failure alerts and the firewall. You fill in the env files and log Claude in; SETUP §8 walks through it.
 
 #### `/commit`
 
@@ -448,11 +490,15 @@ ravensnest/
 │   │   ├── blind_spots.md         Recurring failure modes with detection signals and compensatory strategies
 │   │   ├── values_and_goals.md    Values hierarchy, decision preferences, active and aspirational goals
 │   │   ├── habits.md              Current habit state — active, fragile, aspirational
+│   │   ├── plan_morning_routine.md   The morning routine you are running, read by the check-ins
+│   │   ├── facts_daily_life.md    Standing facts about your days, when you last said each, and what is not known
 │   │   ├── expertise.md           Domain knowledge levels (calibrates explanation depth)
 │   │   ├── medical.md             Diet, allergies, medical history
-│   │   └── integrations/
-│   │       ├── company_sync.md    ↔ company-lib sync rules (optional sibling repo)
-│   │       └── writing_sync.md    ↔ writing-lib sync rules (optional sibling repo)
+│   │   └── integrations/          Optional — sync rules for the sibling repos company-lib and writing-lib
+│   │
+│   ├── positions/                 Your views on topics in the world: claims, cruxes, evolution
+│   │   ├── _index.md              The topic table
+│   │   └── tensions_positions.md  Conflicts between views, a standing source of questions
 │   │
 │   ├── people/                    Personal CRM, organized by closeness
 │   │   ├── inner_circle/          Deep, rich relationship documents (_template_inner_circle.md inside)
@@ -463,10 +509,13 @@ ravensnest/
 │   │   └── _reflections.md        Cross-cutting questions about the people system
 │   │
 │   ├── tasks/                     Task management with Google Tasks sync
-│   │   ├── todo.md                Master task list (Today / Urgent / Active / Backlog / Blocked)
+│   │   ├── _index.md              Task format, sections, closing rules, phone captures, sync rules
+│   │   ├── todo.md                The part read daily: Today, Urgent, Learning, Checklist
+│   │   ├── todo_active.md         Active, Work (optional), Blocked, Writing
+│   │   ├── todo_backlog.md        Backlog: tasks waiting on a trigger date
 │   │   ├── recurring_tasks.md     Recurring task definitions with schedules and next-due dates
 │   │   ├── calendar_rhythm.md     Standing habits and time blocks /morning and /calendar place on the calendar
-│   │   ├── _index.md              Task format, field definitions, sync rules
+│   │   ├── checklist_*.md         Reusable checklists (the workday close, a trip)
 │   │   ├── .sync_state.json       Maps local tasks to Google Task IDs (gitignored, created on first /sync)
 │   │   ├── notes/                 Optional detailed task notes
 │   │   ├── archive/               Completed and dropped tasks by year (YYYY.md, from _template_archive.md)
@@ -476,14 +525,18 @@ ravensnest/
 │   │   ├── _index.md              How the module works, the no-inference rule, schema-change procedure
 │   │   ├── tracking_schema.md     Field definitions — 1–5 anchors and yes/no flag questions; trim to what you will fill
 │   │   ├── daily/YYYY.md          The data — a Metrics table and a Flags table per year, one row per day
+│   │   ├── ledger_checkins.md     Optional — each Cronos check-in and whether it was answered in time
+│   │   ├── ledger_outreach.md     Optional — every outreach message: scheduled, sent, answered, how it ended
+│   │   ├── screentime_mac.md      Optional — minutes per app per day (screentime_mac.py)
+│   │   ├── browsing_mac.md        Optional — most-visited sites per day, by domain only
 │   │   └── _export/               Generated CSVs (gitignored; tracking_export.py regenerates them)
 │   │
 │   ├── phone_audio/               Landing folder for voice notes — transcribe, then delete
-│   │   └── _index.md              The transcribe → zources → /ingest flow
 │   │
 │   ├── zources/                   Raw source inputs awaiting /ingest or /incorporate
 │   │   ├── _index.md              Naming and frontmatter for sources
-│   │   └── processed/             Sources already routed into the library
+│   │   ├── processed/             Sources already routed into the library
+│   │   └── integrated/            Sources that had a full /incorporate pass
 │   │
 │   ├── projects/                  Sustained efforts with more scope than a single task
 │   │   ├── _index.md              Project lifecycle documentation, active projects table
@@ -491,7 +544,8 @@ ravensnest/
 │   │   └── <slug>/                One directory per project
 │   │       ├── overview_<slug>.md What/why, approach, success criteria
 │   │       ├── plan_<slug>.md     Phased step-by-step roadmap
-│   │       └── progress_<slug>.md Timestamped log of outcomes
+│   │       ├── progress_<slug>.md Timestamped log of outcomes
+│   │       └── ledger/            Optional — the project's decisions as single entries (/ledger)
 │   │
 │   ├── conditions/                Personal causal model — what gives rise to what
 │   │   ├── _index.md              Domain overview, confidence levels, provenance conventions
@@ -512,9 +566,11 @@ ravensnest/
 │   │
 │   ├── synthesis/                 Cross-domain integration — where value accumulates
 │   │   ├── _index.md              How synthesis works, relationship to conditions/
-│   │   ├── cross_domain_patterns.md    Observed correlations between life domains
 │   │   ├── developmental_arcs.md  Long-running growth trajectories over months/quarters
 │   │   ├── queue_deep_integration.md   What a fast run flagged for the next deep pass (see Run tiers)
+│   │   ├── queue_deep_integration_backlog.md   The queue items behind the front of it
+│   │   ├── queue_interaction.md   Optional — what the bots may raise with you unasked (outreach)
+│   │   ├── notebook_observations.md    Observations the agents noted for later, not yet routed
 │   │   ├── threads/               Optional hubs for recurring cross-domain patterns (_template_threads.md inside)
 │   │   └── weekly_threads/        Dated weekly synthesis outputs from /weekly-review
 │   │
@@ -530,6 +586,9 @@ ravensnest/
 │   │   ├── reminders/             Situational wisdom — "when X, remember Y"
 │   │   └── long_term_vision/      5–10 year aspirational thinking
 │   │
+│   ├── books/                     Optional — reading catalog: books you liked, with your verdicts
+│   ├── personal_admin/            Optional — home, vehicles, pets, insurance, finances
+│   │
 │   ├── career/                    Optional — job-search module with its own CLAUDE.md
 │   │   ├── _index.md, CLAUDE.md   How to work in here; comprehensive vs. directed rule
 │   │   ├── profile_career.md      Durable professional self — single source of truth
@@ -537,66 +596,103 @@ ravensnest/
 │   │   ├── application_playbook.md      How to run any single application
 │   │   ├── submission_plan.md     What to submit, in what order
 │   │   ├── intel/, deep_research/ Research serving more than one application
+│   │   ├── interview_prep/        Question banks for /interview-drill
 │   │   └── applications/          One folder per company, copied from _company_template/
 │   │
-│   ├── system_design/             Reference — one dated design frame per model generation, refreshed by /elevate
-│   │   ├── 2026-04-23/            First frame: structure principles, anti-patterns, failure modes
-│   │   ├── 2026-06-11/            Claude Fable 5 frame
-│   │   └── 2026-07-11/            GPT-5.6 / Codex frame
+│   ├── system_design/             Optional reference — one dated design frame per model generation, refreshed by /elevate
 │   │
-│   └── _questions_library.md      Every open question for you: library content (ships with onboarding) and harness/repo
+│   ├── _questions_library.md      The front of the question queue: at most eight open questions that matter most
+│   ├── _questions_backlog.md      The open questions behind the front eight
+│   ├── _questions_archive.md      Answered and integrated questions
+│   └── _ambitions_register.md     One line for everything you want to do, learn, build or write someday
 │
 ├── daily_logs/                    Append-only raw memory — one file per day (YYYY-MM-DD.md)
-│   └── _index.md                  What gets logged, what stays out, file shape
+│   ├── _index.md                  What gets logged, what stays out, file shape
+│   └── chats/                     Transcripts of bot and window chats, referenced from the day's log
+│
+├── _steward/                      Optional — Brutus's memory and writing space (see The steward)
+│   ├── CLAUDE.md                  The agreement between you and the steward
+│   ├── prompt_steward.md          The text a Brutus session starts from; its presence switches the steward on
+│   ├── soul_steward.md, commitments_steward.md, positions_steward.md   Its core, promises and views, in its words
+│   ├── conversations_steward.md, night_steward.md   Conversation digests and what the night run attends to
+│   ├── inbox_steward.md           The one file other runs may append to
+│   └── chat/, journal/            Every exchange verbatim; the steward's journal
 │
 ├── _prompts/                      Frameworks and reference material
 │   ├── _index.md                  What's in here and what isn't
 │   ├── context_repo_structure.md  Structural map — layers, file conventions, section purposes
-│   ├── _harness_feedback.md       Append-only friction log, reviewed via /refactor
-│   ├── persona_argus.md           Optional personality for conversations (rename, rewrite, or delete)
-│   ├── persona_brutus.md          Optional personality for the Telegram chat bot
+│   ├── _harness_feedback.md       Friction queue, reviewed via /refactor
+│   ├── persona_argus.md           Optional personality for conversations (keep, rewrite, or delete at /onboard)
+│   ├── persona_cronos.md          Optional voice of the Cronos check-in bot
+│   ├── persona_brutus.md          Optional starting voice of the steward
+│   ├── protocol_daily_checkin.md  How Cronos runs the morning and evening check-ins
+│   ├── protocol_outreach.md       How the bots choose and write unprompted messages
 │   ├── perspectives/              Intellectual frameworks that skills draw from (IFS, LessWrong)
 │   └── activities/                Reference material not yet converted to a skill
 │
 ├── now.md                         Current state — focus, this week, mode, open loops, energy
-├── _index.md                      Library-level structure overview
-├── _tags.md                       Tag index for cross-cutting search
-├── _todo.md                       Library maintenance backlog (ships with the setup checklist)
-├── _processing_log.md             Session and processing log
-├── _log/incorporate/              Audit trail — /incorporate writes its change-sets here
+├── _index.md                      The router: which file answers which question, and how to search
+├── _tags.md                       Tag vocabulary: domains, names, topics with aliases and home files
+├── _log/                          What automated runs changed: /incorporate change-sets, nightly reviews, the worklog
 ├── CLAUDE.md                      Agent instructions (entry point for Claude Code / Codex)
-├── SETUP.md                       Fresh-clone bootstrap — secrets, runtimes, OAuth, git identity
+├── SETUP.md                       Fresh-clone bootstrap — secrets, runtimes, OAuth, git, the optional server
 │
 ├── .claude/
-│   ├── napkin.md                  Operational runbook — gotchas, learnings, project-specific knowledge
+│   ├── napkin.md                  Operational gotchas that have no better home yet
 │   ├── _usage_harness.md          Action frequency, correction patterns, pain points
 │   ├── settings.json              Claude Code project settings — permissions and hooks
+│   ├── ledgers.json               Projects that keep a ledger (empty until you add one)
+│   ├── repo_context_mirrors.json  Optional project ↔ code-folder mirrors (empty, with a documented example)
 │   ├── skills/                    The skill set — see "Skills — full reference" above
 │   ├── commands/commit.md         Conventional-commit helper (Claude-only command)
 │   ├── hooks/
-│   │   ├── protect_neighbor_git.py       Blocks agent git operations on sibling repos
 │   │   ├── protect_secrets.js            Blocks reads of credential files
 │   │   ├── block_dangerous_commands.js   Refuses destructive shell commands
+│   │   ├── kill_guard.py                 Turns a kill without an exactly named target into a permission prompt
+│   │   ├── protect_neighbor_git.py       Blocks agent git operations on sibling repos
+│   │   ├── repo_push_policy.py           Enforces each mirror's push policy on code clones
 │   │   ├── check_md_wrap.py              Warns when a markdown file was written hard-wrapped
+│   │   ├── completeness_check.py         Arms /completeness-check on long messages
+│   │   ├── ledger_context.py             Hands a session the ledger of the project it starts working in
 │   │   ├── run_tier.py                   Tells each run which tier it is (fast / standard / deep)
-│   │   ├── git_converge.py               Folds the remote-host branch into main at session start
+│   │   ├── run_receipt.py                One receipt line per answer: what a turn read, wrote and changed
+│   │   ├── work_log.py                   One line per desk turn, for the worklog
+│   │   ├── allow_bot_harness_edits.py    Lets the server's headless runs edit the harness
+│   │   ├── git_converge.py               Folds the server branch into main; desk sync when switched on
 │   │   ├── vps-pull.sh                   Optional remote-host sync; inert unless RAVENSNEST_REMOTE_SYNC=1
 │   │   └── vps-sync.sh                   Optional remote-host sync; inert unless RAVENSNEST_REMOTE_SYNC=1
 │   ├── tools/
+│   │   ├── library_find.py               Finds things: topic gathering, ranked search, outlines, tag and index audits
 │   │   ├── transcribe.py                 Audio transcription via AssemblyAI
-│   │   ├── google_workspace.py           Reads and writes Google Tasks and Calendar without MCP
+│   │   ├── google_workspace.py           Google Tasks and Calendar without MCP; close-ticked, phone captures
 │   │   ├── launch_workspace_mcp.sh       Starts workspace-mcp for Codex without copying secrets around
 │   │   ├── generate_people_views.py      Regenerates the people index tables from person frontmatter
 │   │   ├── tracking_export.py            Validates, exports, and reports on the tracking tables
-│   │   ├── briefing_context.py           Assembles the /morning briefing inputs in one pass
-│   │   ├── evening_checklist.py          Gathers what /evening has to close out
+│   │   ├── briefing_context.py           Assembles the /morning and /evening inputs in one pass
+│   │   ├── evening_checklist.py          The day's open tracking fields and workday-close reminders
+│   │   ├── learning_next.py              Ranks the Learning list: which conversation to have next
+│   │   ├── ambitions_register.py         Lists and checks the ambitions register
 │   │   ├── nightly_review_scope.py       Lists what the scheduled review still has to audit
-│   │   ├── local_conversation.py         Runs the /local-conversation window and its transcripts
+│   │   ├── outreach.py                   The outreach queue, dials, mute and ledger
+│   │   ├── telegram_daily.py             The Telegram bots (Argus, Cronos, Brutus): one program, one bot per unit
+│   │   ├── telegram_chat.py              Skill-mode chat bot, the phone form of /local-conversation (no unit ships for it)
+│   │   ├── tts_elevenlabs.py             Optional spoken answers for the bots
+│   │   ├── steward.py                    Builds Brutus sessions, keeps its chat log, runs its night; no-op without _steward/
+│   │   ├── ledger.py                     Project ledgers: entries, validation, the two generated files
+│   │   ├── mirror_repo_context.py        Syncs a project folder with its code folder (repo context mirrors)
+│   │   ├── precheck_push.py              The pre-push check installed in mirrored clones
+│   │   ├── local_conversation.py         Runs the /local-conversation and /brutus windows and their transcripts
 │   │   ├── interview_drill.py            Runs the /interview-drill window, scheduling, and paste import
+│   │   ├── chat_export.py                Writes a Claude Code session out as Markdown (/close-chat)
+│   │   ├── screentime_mac.py             Optional Mac screen time and browsing rows (SETUP §12)
+│   │   ├── pangram_check.py              Optional AI-detection check for public text
+│   │   ├── desk_sync.sh                  The desk-sync timer's script (SETUP §10)
 │   │   ├── cleanup_google_drive_icon_files.sh   Optional macOS cloud-drive cleanup (SETUP §9)
+│   │   ├── tests/                        Tests for the tools
 │   │   └── requirements.txt              `requests` for google_workspace.py; transcription needs nothing
-│   ├── vps/                       Optional droplet: installer, bridge patch, units, env templates (SETUP §8)
-│   └── launchd/                   Template plist for the optional cleanup job
+│   ├── vps/                       Optional server: installer, systemd units and timers, env templates,
+│   │                              the 03:00 review script, failure alerts (SETUP §8)
+│   └── launchd/                   Template plists for desk sync, screen time and the cleanup job
 │
 ├── .agents/skills                 Symlink → .claude/skills (lets OpenAI Codex share one skill set)
 ├── .codex/
@@ -604,7 +700,7 @@ ravensnest/
 │   ├── hooks.json                 The same hooks for Codex (approve once via /hooks)
 │   └── skills                     Symlink → .claude/skills
 │
-├── .mcp.json                      MCP servers — Google Tasks and Calendar (workspace-mcp), Brave Search
+├── .mcp.json                      MCP servers — Google Tasks, Calendar and Gmail (workspace-mcp), Brave Search
 ├── .env.example                   Environment variables the MCP servers and tools read
 │
 ├── company-lib/                   Optional sibling repo — your business/company layer (not included)
@@ -617,13 +713,13 @@ ravensnest/
 
 ### Task management
 
-The master task list lives in `content/tasks/todo.md`, organized into five sections that map directly to Google Tasks lists:
+The task list is one list in three files, so the part read every day stays small. Each section maps to one Google Tasks list:
 
-- **Today** — intended for today; promoted during `/morning` or quick-captured on the phone
-- **Urgent** — active + high urgency, needs action now
-- **Active** — in progress, medium/low urgency
-- **Backlog** — proposed or future
-- **Blocked** — cannot proceed, blocker noted
+- `content/tasks/todo.md` — **Today** (committed for today; filled in `/morning` or quick-captured on the phone), **Urgent** (active and high urgency), **Learning** (topics for a conversation of their own: a model check, something to learn or challenge), **Checklist** (check-off lists for a purpose)
+- `content/tasks/todo_active.md` — **Active** (in progress, medium or low urgency), **Work** (optional: concrete items for your main job), **Blocked** (blocker noted), **Writing** (article projects picked to work on next)
+- `content/tasks/todo_backlog.md` — **Backlog** (not yet relevant, waiting on a `trigger:` date)
+
+Only your tick in Google Tasks or your word closes a task. Anything else that makes one look done (a session's own work, a transcript, a commit) gets a `Check:` line on the task and a question instead of an archive.
 
 Each task carries structured inline metadata:
 
@@ -636,20 +732,20 @@ Each task carries structured inline metadata:
 Project tasks add `source: project` and `project: <slug>`:
 
 ```
-- **Speaking: daily warm-up drill**
-  due: 2026-03-14 | category: personal | source: project | urgency: medium | project: speaking
-  Next: Record 2-min baseline reading for filler word count
+- **Garden: order seeds**
+  due: 2026-03-14 | category: personal | source: project | urgency: medium | project: garden_redesign
+  Next: Pick three varieties from the shortlist and place the order
 ```
 
 Company tasks carry a `ref:` field linking back to the company-lib task ID:
 
 ```
-- **Update data room**
-  due: 2026-03-14 | category: work | source: company | urgency: high | ref: T-2026-0311-001
-  Next: Add latest financials and product screenshots
+- **Send quarterly report to the board**
+  due: 2026-03-14 | category: work | source: company | urgency: high | ref: T-2026-0101-001
+  Next: Draft the summary page from last quarter's numbers
 ```
 
-**Google Tasks sync** is bidirectional via the workspace MCP server. The notes field in Google Tasks carries task metadata as a key-value header above `---`, with the next-step below. Sync state (mapping local tasks to Google Task IDs) lives in `content/tasks/.sync_state.json`. See the [`/sync` skill](#sync) for the full protocol.
+**Google Tasks sync** is bidirectional via the workspace MCP server or `google_workspace.py`. Before any task edit, `google_workspace.py tasks close-ticked` archives what you ticked on the phone and names what you typed there yourself, which is filed the same turn. The notes field in Google Tasks carries task metadata as a key-value header above `---`, with the next-step below. Sync state (mapping local tasks to Google Task IDs) lives in `content/tasks/.sync_state.json`. See the [`/sync` skill](#sync) for the full protocol.
 
 **Task lifecycle:** New → one of the sections → completed (archived in `content/tasks/archive/YYYY.md`) or dropped (archived with reason). Company tasks update company-lib on completion. Project tasks trigger the project lifecycle (see below).
 
@@ -676,7 +772,7 @@ This means project work flows into the daily task system automatically — one s
 
 ### Questions
 
-`content/_questions_library.md` is the primary mechanism for growing the library. When the system or the user notices a gap — missing information, an underdeveloped section, an assumption worth checking — it becomes a question:
+`content/_questions_library.md` is the primary mechanism for growing the library. It is the front of the queue: at most eight open questions, the ones that matter most, with the rest in `content/_questions_backlog.md` and the answered and integrated ones in `content/_questions_archive.md`. When the system or the user notices a gap — missing information, an underdeveloped section, an assumption worth checking — it becomes a question:
 
 ```
 ### Q-004 OPEN — What should be tracked daily? → `content/tracking/tracking_schema.md`
@@ -685,7 +781,7 @@ This means project work flows into the daily task system automatically — one s
 **A:** _[write here]_
 ```
 
-**Lifecycle:** OPEN → you answer in the `A:` block → marked ANSWERED → run `/ingest` to integrate the answer naturally into the target file → marked INTEGRATED. If the answer surfaces a new gap, a new OPEN question is added.
+**Lifecycle:** OPEN → you answer in the `A:` block → run `/ingest` to integrate the answer naturally into the target file → marked INTEGRATED and archived. If the answer surfaces a new gap, a new OPEN question is added. A high-leverage question also gets a Learning task, so you can answer it by talking it through (`/world-model-test`).
 
 This creates a structured enrichment loop: identify gap → ask → answer → integrate → library gets richer.
 
@@ -728,7 +824,35 @@ A hook (`.claude/hooks/run_tier.py`) tells every session which tier it is:
 
 `/nightly-review` closes the loop. Scheduled overnight, it re-reads everything written below the deep tier against the raw daily log, corrects what was mis-routed, and queues what actually needs judgment in `content/synthesis/queue_deep_integration.md` with a question attached. You answer those when you feel like it; `/nightly-review integrate` folds the answers in.
 
+Which bot runs which model is in `/droplet`: the chat bots run a fast model by default, and a model or effort word at the start of a message ("Opus.", "High effort.") switches the chat to a deeper tier for the session.
+
 None of this is required. On a single machine the tier is always `standard` and the queue stays empty. It matters the moment you can talk to the library from your pocket.
+
+### Finding things
+
+A question the library can answer is a lookup. The root `_index.md` is a router table: which file answers which kind of question. When it does not say, `.claude/tools/library_find.py` searches the files as they are, with no index to keep fresh:
+
+- `topic <subject>` gathers everything on one subject: the home file, the files and sections about it, the dated daily-log entries, the sources, and your own writing on it. Topics and their aliases live in `_tags.md`, so "sleep" also finds the entries tagged with its synonyms.
+- `find <terms>` ranks files by filename, title, tags and headings above body text and prints the matching lines; `--scope` widens it to logs, sources, research or the harness.
+- `outline <file>` gives headings with line numbers, so a large file is read one section at a time.
+- `tags --check` and `audit` report what makes the library harder to search: tags outside the vocabulary, files without a purpose, dead links, oversized files.
+
+The agent runs `topic` before answering whenever what you have already said on a subject matters.
+
+### Ambitions and daily facts
+
+Two small files keep the library from forgetting what you said once in passing:
+
+- `content/_ambitions_register.md` — one line for everything you want to do, learn, build, write or become that is not being worked on this week, each pointing at the notes that hold the detail and at whatever will bring it back. Any session that hears a wish adds the line the same turn; `/weekly-review` judges what is worth picking up; `ambitions_register.py check` finds lines whose pointers have gone stale.
+- `content/identity/facts_daily_life.md` — the standing facts about your regular days (when you get up, what you train, what you eat) with the date you last said each and how long that may stand, plus what nobody has asked yet. A restated fact updates its row; the check-ins and outreach ask about one stale fact or open question at a time.
+
+### Check-ins, reminders and outreach (optional)
+
+With the server running (SETUP §8), the library writes to you as well as answering:
+
+- **Check-ins.** Cronos opens a morning and an evening conversation on its own (`_prompts/protocol_daily_checkin.md`): the morning one plans the day against the calendar and tasks, the evening one closes it, fills the tracking row and asks about the gaps. Each has a deadline; an unanswered check-in is recorded as incomplete in `content/tracking/ledger_checkins.md`, and a late answer still counts. Without Cronos, a deterministic evening checklist arrives instead.
+- **Reminders.** "Remind me at …" in any chat or session schedules a message (`telegram_daily.py remind`), either a fixed text or a run that writes the message at that time with full tools.
+- **Outreach.** Every night, the 03:00 run picks the few things worth raising unasked the next day (something you asked to have raised again, a task or calendar item that needs a nudge, a stale daily fact, an ambition gone quiet, a person you have not mentioned in a while) and schedules them for the bots' voices within dials for how many, how early, how late and how far apart (`_prompts/protocol_outreach.md`, `.claude/tools/outreach.py`). "Quiet today" mutes the day; every message and how it ended goes into `content/tracking/ledger_outreach.md`; an answer is written back to where the item came from.
 
 ### Identity (self-model)
 
@@ -802,10 +926,6 @@ A per-repo file containing gotchas, tool quirks, and project-specific knowledge 
 ### Usage tracking (`.claude/_usage_harness.md`)
 
 Tracks how the system is actually used: action frequency, common workflows, correction patterns, and pain points. Updated by `/inquiry` when corrections happen. Serves as a feedback mechanism — if the same mistake keeps occurring, it shows up here.
-
-### Library maintenance backlog (`_todo.md`)
-
-Internal backlog of structural improvements to the library itself (answer open questions, fill now.md, populate learning queue, add medical history, create tags index, etc.).
 
 ### Tag system (`_tags.md`)
 
@@ -953,7 +1073,7 @@ Ravensnest is the **human layer** in a three-repo architecture. Each repo owns i
 
 ### Google Tasks
 
-Bidirectional sync via the workspace MCP server. Six Google Tasks lists map to six `todo.md` sections: Today, Urgent, Active, Backlog, Learning, Blocked. Task metadata travels in the notes field. See [`/sync`](#sync) for the full protocol.
+Bidirectional sync via the workspace MCP server, or `google_workspace.py` where MCP is absent. Each section of the task list maps to one Google Tasks list (Today, Urgent, Active, Backlog, Learning, Blocked, Checklist, and the optional Work and Writing). Task metadata travels in the notes field. See [`/sync`](#sync) for the full protocol.
 
 ### Google Calendar
 
@@ -969,7 +1089,7 @@ Open a Claude Code conversation in this directory. The agent reads the rules and
 
 - "What's on my plate this week?" — Argus reviews tasks, flags priorities and overdue items
 - "Add a task to call the dentist" — Argus creates it in `todo.md` and pushes to Google Tasks
-- "I should probably update the data room" — Argus offers to create a task
+- "I should probably send the quarterly report" — Argus offers to create a task
 - `/brainstorm` ideas for the investor pitch — divergent mode, relational context and creative energy
 - `/therapy` I keep avoiding this conversation with my cofounder — slower register, draws on `psychology.md` and IFS
 - `/cmv` I think we should pivot to enterprise — researches the position, then dismantles it
@@ -1043,7 +1163,7 @@ Installation lives in [Quick start](#quick-start). Beyond the runtime, everythin
 - [Claude Code](https://claude.com/claude-code) (primary runtime) or [OpenAI Codex](#cross-harness-claude-code-and-codex) (alternative, shares the same skills with no extra setup). Authenticating Claude Code needs a Claude Pro/Max subscription or Anthropic API access.
 - A Google account for `/sync` (Tasks) and `/calendar` (Calendar). `.mcp.json` already registers `workspace-mcp`; it needs `uv` installed and a Google OAuth client in the environment (SETUP §2–3). Without it, task-sync and calendar steps are skipped and everything else still works.
 - AssemblyAI API key (for `/transcribe` and voice notes, optional). It is the only thing transcription needs.
-- A small Ubuntu server for phone access through Telegram (optional; `.claude/vps/install_droplet.sh`, SETUP §8)
+- A small Ubuntu server for phone access through Telegram (optional; `.claude/vps/install_droplet.sh`, SETUP §8), with an ElevenLabs key if you want spoken answers
 - Brave Search MCP server (for web-verified interactions, optional)
 - All skills ship in `.claude/skills/` and the rules in `CLAUDE.md` do the rest — no global install required
 

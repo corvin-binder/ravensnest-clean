@@ -2,20 +2,21 @@
 """Rank the Learning list: which conversation to have next.
 
 One ranking for every surface that suggests a session: the /morning brief (one pick, offered as a
-calendar block), the weekly review (one or two for the week), and the chat bot's /next. Ranked, in
+calendar block) and the weekly review (one or two for the week). Ranked, in
 order: tasks tied to a live decision (urgency medium or high), open tensions between positions,
 detours from a chat in the last seven days (while the context is warm), retests whose trigger has
 come, then the rest oldest first. A task with a future `trigger:` date is hidden. A project whose
 Learning tasks carry `queue: ordered` is a queue: only its first open task shows, after live
 decisions and before tensions.
 
-Each task's chat-bot session comes from a `session:` field if present, else from the first
-backticked command in its Next line, else from its title (`<Topic> model check` → /world_model_test).
-A first command the chat bot has no mode for (`/self-modify recalibrate …`) is a desk session: it is
-returned as written, and the bot sends the task as a reminder instead of opening a mode.
+Each task's session is the command the user sends to start it (usually in the Brutus chat): a
+`session:` field if present, else the first backticked command in its Next line, else its title
+(`<Topic> model check` → /world_model_test). A conversational skill gets the title as its argument
+when the Next line names none; any other command (`/self-modify recalibrate …`) is returned as
+written and is a desk session.
 
     learning_next.py                  top three, one line each
-    learning_next.py --top 1 --link   the pick, with a link that opens it in the chat bot
+    learning_next.py --top 1          the pick
     learning_next.py --json           the full ranking
     learning_next.py --stats [--days 7]   sessions held, filed, and questions resolved
 """
@@ -25,15 +26,13 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
 TODO = "content/tasks/todo.md"
-BOT = os.environ.get("RAVENSNEST_CHAT_BOT", "")  # the chat bot's @username, from the environment (e.g. .claude/settings.json env)
 FRESH_DAYS = 7
-MODES = {"world_model_test", "therapy", "cmv", "decide", "brainstorm", "teach", "prep", "diagnose"}  # the chat bot's
+MODES = {"world_model_test", "therapy", "cmv", "decide", "brainstorm", "teach", "prep", "diagnose"}  # conversational skills
 
 
 def task_id(title):
@@ -97,9 +96,9 @@ def rank(root=ROOT, today=None, one_per_queue=True):
         created = dt.date.fromisoformat(task["created"]) if task["created"] else dt.date.min
         text = task["notes"] + " " + task["next"]
         urgency = task["meta"].get("urgency", "low")
-        from_chat = task["meta"].get("source") == "chat" or bool(re.search(r"zources/processed/\S*_chat_|daily_logs/chats/", text))
+        from_chat = task["meta"].get("source") == "chat" or bool(re.search(r"zources/(?:processed|integrated)/\S*_chat_|daily_logs/chats/", text))
         if "not filed" in task["next"]:
-            tier, reason = 1.5, "the session already ran; file it with /chats"
+            tier, reason = 1.5, "the session already ran; file it"
         elif queue_of(task):
             name = re.match(r"^(.+?)\s+\d+:", task["title"])
             tier, reason = 1.8, f"next in the {name[1] if name else queue_of(task)} queue"
@@ -130,10 +129,6 @@ def find(root, key):
     return next((t for t in rank(root, dt.date.max, one_per_queue=False) if key in (t["id"], t["title"])), None)
 
 
-def link(task, bot=BOT):
-    return f"https://t.me/{bot}?start=l-{task['id']}"
-
-
 def stats(root=ROOT, days=7, today=None):
     today = today or dt.date.today()
     since = today - dt.timedelta(days=days - 1)
@@ -141,16 +136,26 @@ def stats(root=ROOT, days=7, today=None):
     def dated(paths):
         out = []
         for p in paths:
-            m = re.match(r"(\d{4}-\d{2}-\d{2})_", p.name)
+            m = re.match(r"(\d{4}-\d{2}-\d{2})", p.name)
             if m and since <= dt.date.fromisoformat(m[1]) <= today:
                 out.append(p)
         return out
-    logged = dated((root / "daily_logs/chats").glob("*.md")) if (root / "daily_logs/chats").is_dir() else []
-    filed = dated(list((root / "content/zources").glob("*_chat_*.md")) + list((root / "content/zources/processed").glob("*_chat_*.md")))
-    questions = (root / "content/_questions_library.md").read_text() if (root / "content/_questions_library.md").exists() else ""
+    # Conversations happen in the bots' chats and are logged as they go: one daily-log entry per message or
+    # batch, headed `## HH:MM +ZZZZ - <source> - <title>`. A day with entries from a chat is a day it was used.
+    talks = {"brutus": set(), "cronos": set(), "argus": set()}
+    for path in dated((root / "daily_logs").glob("*.md")) if (root / "daily_logs").is_dir() else []:
+        for source in re.findall(r"^## \d\d:\d\d [+-]\d{4} - ([^\n]*?) - ", path.read_text(), re.M):
+            source = source.lower()
+            who = "brutus" if "brutus" in source else "cronos" if "daily" in source or "cronos" in source \
+                else "argus" if "telegram" in source else None
+            if who:
+                talks[who].add(path.stem)
+    # Integrated questions live in the archive; the front file is read too for fixtures and older checkouts.
+    questions = "\n".join((root / f"content/{name}").read_text() for name in ("_questions_archive.md", "_questions_library.md")
+                          if (root / f"content/{name}").exists())
     resolved = [d for d in re.findall(r"^### Q-\d+ INTEGRATED (\d{4}-\d{2}-\d{2})", questions, re.M)
                 if since <= dt.date.fromisoformat(d) <= today]
-    return {"days": days, "sessions": len(logged) + len(filed), "filed": len(filed), "logged_only": len(logged),
+    return {"days": days, "chat_days": {who: len(d) for who, d in talks.items()},
             "questions_resolved": len(resolved), "learning_open": len(parse(root))}
 
 
@@ -158,22 +163,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--link", action="store_true", help="add a link that opens the session in the chat bot")
     ap.add_argument("--stats", action="store_true")
     ap.add_argument("--days", type=int, default=7)
     ap.add_argument("--root", type=Path, default=ROOT)
     args = ap.parse_args()
     if args.stats:
         s = stats(args.root, args.days)
-        print(f"Last {s['days']} days: {s['sessions']} chat sessions ({s['filed']} filed, {s['logged_only']} logged only), "
-              f"{s['questions_resolved']} questions resolved; {s['learning_open']} open on the Learning list.")
+        c = s["chat_days"]
+        print(f"Last {s['days']} days: talked with Brutus on {c['brutus']}, Cronos on {c['cronos']} and Argus (Telegram) on "
+              f"{c['argus']}; {s['questions_resolved']} questions resolved; {s['learning_open']} open on the Learning list.")
         return
     ranked = rank(args.root)
     if args.json:
         print(json.dumps(ranked, indent=2, ensure_ascii=False))
         return
     for n, t in enumerate(ranked[:args.top], 1):
-        print(f"{n}. {t['title']} — {t['reason']} — `{t['session']}`" + (f" — {link(t)}" if args.link and BOT else ""))
+        print(f"{n}. {t['title']} — {t['reason']} — `{t['session']}`" )
     if not ranked:
         print("The Learning list is empty.")
 

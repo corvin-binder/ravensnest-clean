@@ -60,25 +60,41 @@ def due_of(block: str) -> dt.date | None:
 
 
 def tasks() -> str:
-    text = read("content/tasks/todo.md")
-    if text is None:
+    # Three files, one list: todo.md (Today, Urgent, Learning), todo_active.md, todo_backlog.md.
+    texts = [read(f"content/tasks/{name}") for name in ("todo.md", "todo_active.md", "todo_backlog.md")]
+    if texts[0] is None:
         return ""
-    secs = h2_sections(text)
+    secs = h2_sections("\n".join(t for t in texts if t) + "\n## -\n")
     out = []
     for name in ("Today", "Urgent"):
         out.append(f"## {name}\n{secs.get(name, '(no such section)').strip()}")
-    for name in ("Active", "Backlog", "Blocked"):
+    for name in ("Active", "Work", "Writing", "Backlog", "Blocked"):
         hits = []
         for block in task_blocks(secs.get(name, "")):
             due = due_of(block)
+            fired = re.search(r"trigger:\s*(\d{4}-\d{2}-\d{2})", block)
+            if not due and fired and dt.date.fromisoformat(fired.group(1)) <= TODAY:
+                hits.append(f"[trigger date reached] {block}")
             if due and due <= SOON:
                 tag = "OVERDUE" if due < TODAY else "due soon"
                 hits.append(f"[{tag}] {block}")
         if hits:
             out.append(f"## {name} — overdue or due by {SOON}\n" + "\n\n".join(hits))
-    out.append("(Active/Backlog/Blocked items without a near due date are not shown; "
-               "read content/tasks/todo.md if you need them.)")
+    out.append("(Active/Work/Writing/Backlog/Blocked items without a near due date or a reached trigger are not shown; "
+               "they are in content/tasks/todo_active.md and todo_backlog.md.)")
     return "\n\n".join(out)
+
+
+def flagged_tasks(field: str = "Check") -> str:
+    """Every open task carrying a `Check:` line (looks done, only the user can say) or an `Ask:` line (a capture of theirs
+    that the record does not explain)."""
+    out = []
+    for name in ("todo.md", "todo_active.md", "todo_backlog.md"):
+        for block in task_blocks(read(f"content/tasks/{name}") or ""):
+            check = re.search(rf"^\s+{field}:.*$", block, re.M)
+            if check:
+                out.append(f"{block.splitlines()[0].strip()}\n  {check.group(0).strip()}")
+    return "\n".join(out) or "(none flagged)"
 
 
 def deck() -> str:
@@ -140,6 +156,17 @@ def review_age() -> str:
     return f"last_reviewed: {match.group(1)} ({days} days ago){flag}"
 
 
+def overnight(label: str = "Desk handoffs", none: str = "(the nightly run did no desk handoffs today)") -> str | None:
+    """Tonight's **<label>.** paragraph from the nightly log (/nightly-review)."""
+    text = read(f"_log/nightly_review/{TODAY:%Y-%m}.md") or ""
+    entries = re.split(r"(?m)^(?=## )", text)
+    tonight = [e for e in entries if e.startswith(f"## {TODAY}")]
+    if not tonight:
+        return "(no nightly entry for today yet)"
+    match = re.search(rf"(?ms)^\*\*{re.escape(label)}\.\*\*.*?(?=^\*\*[A-Z][^*\n]*\.\*\*|\Z)", tonight[-1])
+    return match.group(0).strip() if match else none
+
+
 def main() -> int:
     evening = "--evening" in sys.argv
     print(f"Briefing context for {TODAY} ({TODAY:%A}). Read-only snapshot; files are the truth.")
@@ -151,15 +178,31 @@ def main() -> int:
     section("NOW (now.md)", read("now.md"))
     section("CALENDAR today + tomorrow (live)",
             run(".claude/tools/google_workspace.py", "calendar", "--days", "2"))
+    # Their work meetings live only on the work calendar named in the rhythm file;
+    # without it the briefing plans the day around an empty-looking calendar.
+    rhythm = read("content/tasks/calendar_rhythm.md")
+    work = re.search(r"\*\*Work calendar\.\*\*[^`\n]*`([^`\s]+@[^`\s]+)`", rhythm)
+    if work:
+        section(f"WORK CALENDAR today + tomorrow ({work.group(1)}, live)",
+                run(".claude/tools/google_workspace.py", "calendar", "--days", "2",
+                    "--calendar", work.group(1)))
     section("GOOGLE TASKS drift (tasks check, no writes)",
             run(".claude/tools/google_workspace.py", "tasks", "check"))
-    section("TASKS (content/tasks/todo.md)", tasks())
+    section("TASKS (content/tasks/todo*.md)", tasks())
+    section("TASKS THAT LOOK DONE — ask them, never close on your own (content/tasks/_index.md §Closing tasks)",
+            flagged_tasks())
+    section("PHONE CAPTURES nobody could place — ask about one, the oldest first (content/tasks/_index.md §Phone captures)",
+            flagged_tasks("Ask"))
     section("RECURRING TASKS (content/tasks/recurring_tasks.md)",
             read("content/tasks/recurring_tasks.md"))
     section("TRACKING rows, yesterday + today", tracking_rows())
     if evening:
         section("EVENING TRACKING CHECKLIST", run(".claude/tools/evening_checklist.py"))
     else:
+        section("DONE OVERNIGHT — desk handoffs from the night run; mention what matters to them today",
+                overnight())
+        section("LONG INPUTS — the night second read of yesterday's long messages; put to them whatever waits on their word",
+                overnight("Long inputs", "(the nightly run reported nothing on long inputs)"))
         section("REPETITION DECK — due cards", deck())
         section("BLIND SPOTS — detection signals only", blind_spot_signals())
     return 0

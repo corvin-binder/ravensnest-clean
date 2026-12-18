@@ -10,11 +10,13 @@
 <body>
   <header>
     <div><p class="eyebrow">A little room to think</p><h1 id="title">Conversation</h1><p id="model"></p></div>
-    <button id="end" class="secondary">End conversation</button>
+    <div class="actions"><button id="new" class="secondary" hidden>New conversation</button>
+    <button id="end" class="secondary">End conversation</button></div>
   </header>
   <main id="messages" aria-label="Conversation" aria-live="polite"></main>
   <footer>
     <p id="status" role="status">Connecting…</p>
+    <p id="notice" role="status"></p>
     <p id="error" role="alert"></p>
     <button id="retry" class="secondary" hidden>Retry reply</button>
     <form id="composer">
@@ -22,7 +24,7 @@
       <textarea id="text" placeholder="What's on your mind?" rows="3" maxlength="30000" autofocus></textarea>
       <button id="send" type="submit">Send <span aria-hidden="true">↗</span></button>
     </form>
-    <p class="hint">Enter to send · Shift + Enter for a new line · Saved as you go</p>
+    <p class="hint" id="hint">Enter to send · Shift + Enter for a new line · Saved as you go</p>
   </footer>
 </body>
 </html>

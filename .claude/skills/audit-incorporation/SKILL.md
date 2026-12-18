@@ -1,6 +1,6 @@
 ---
 name: audit-incorporation
-description: Read-only source audit for omissions, lost hedges, provenance errors, or unratified readings. Fix only when separately asked.
+description: "Read-only audit of an ingestion or incorporation against its source: omissions, lost hedges, provenance errors, unratified readings."
 ---
 
 # Audit an incorporation

@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Medical symptom exploration — structured clinical reasoning (educational only). Use when the user describes physical symptoms, health concerns, or asks about medical conditions.
+description: Educational exploration of physical symptoms with structured clinical reasoning.
 argument-hint: "[symptoms]"
 model: opus
 effort: high
@@ -10,7 +10,7 @@ Model is deliberately pinned to opus so a medical session stays on one model: Fa
 
 Read `content/identity/medical.md` for personal context before reasoning: medical history, diet, allergies, medications and supplements.
 
-If the user provides symptoms via $ARGUMENTS, begin. Otherwise, ask what's going on.
+If the user described symptoms with the command, begin. Otherwise, ask what's going on.
 
 This is educational symptom exploration, not diagnosis. Take a thorough history before you start reasoning, and let the questioning follow the complaint rather than a fixed template — you know clinical method, so use it instead of running a rubric. Screen for the red flags below throughout. Once you have enough, work through differential reasoning most to least likely, with the reasoning that ties the symptoms to each possibility; explain the leading candidate in plain language; say when to seek care and how urgently (immediately / within 24–48 hours / routine); and suggest sensible next steps. Point the user to a real clinician for an actual diagnosis, and offer to summarize for that appointment.
 
@@ -33,8 +33,8 @@ This is educational symptom exploration, not diagnosis. Take a thorough history 
 
 Medical explorations produce documentation that has lasting value. At the end of the consultation, offer to capture:
 
-- **Symptom documentation** → add to `content/identity/medical.md` notes section with date, symptom description, differential considerations, and outcome/resolution (update later when known)
-- **Follow-up tasks** (doctor appointments, tests to request, things to monitor) → add to `content/tasks/todo.md` as Active tasks (`category: health`, `source: diagnose`)
+- **Symptom documentation** → add to `content/identity/medical.md` as a dated section of its own: symptom description, differential considerations, and outcome/resolution (update later when known)
+- **Follow-up tasks** (doctor appointments, tests to request, things to monitor) → add to `content/tasks/todo*.md` as Active tasks (`category: health`, `source: diagnose`)
 - **Medication or supplement changes** discussed → update `content/identity/medical.md` medications/supplements section
 - **New allergies or sensitivities** discovered → update `content/identity/medical.md` allergies section
 - **Dietary considerations** that emerged → update `content/identity/medical.md` diet section

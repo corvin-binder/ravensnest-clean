@@ -92,7 +92,7 @@ Where does the agent keep asking the same thing? That is a rule that belongs in 
 **A:** _[write here]_
 
 ### Q-014 OPEN — How should the people categories be cut? → `content/people/`
-Should `content/people/professional/` include company team members, or should they live only in a separate company repo (default: the company repo, unless the personal relationship warrants a file here)? Is a separate `content/people/family/` category needed, or does inner circle cover it?
+Should `content/people/professional/` include company team members, or should they live only in a separate company repo (default: the company repo, unless the personal relationship warrants a file here)? Is a separate family category under `content/people/` needed, or does inner circle cover it?
 
 **A:** _[write here]_
 

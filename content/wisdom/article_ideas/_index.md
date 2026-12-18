@@ -8,7 +8,7 @@ last_updated: YYYY-MM-DD
 
 Seeds for writing-lib articles — a title, a hook, a rough angle. Not drafts (those go in `writing-lib/`). When an idea matures into a draft, note it here and move writing work to writing-lib.
 
-**File format:** `title.md`
+**File format:** `article_idea_<topic>.md`
 
 ---
 

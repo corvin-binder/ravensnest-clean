@@ -1,7 +1,9 @@
 ---
 title: Principles
+purpose: "The user's rules for life, commitments and standards that hold unconditionally, one per heading, added through /wisdom and /incorporate."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [philosophy, values]
 ---
 
 # Principles

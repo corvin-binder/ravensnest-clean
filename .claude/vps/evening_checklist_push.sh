@@ -2,18 +2,17 @@
 # Send the evening tracking checklist straight to Telegram (ravensnest-evening.timer).
 #
 # Why this exists as a timer and not as a step inside /evening: a prompt cannot
-# guarantee that a model relays deterministic output. The /evening skill gained a
-# "run this, paste it verbatim, unconditional" step on 2026-09-17 and dropped the
-# paste on its very first real run the next night, because CLAUDE.md's Telegram
-# voice rule tells every run to suppress status-checklist scaffolding. The user's
-# own framing, 2026-09-17: "This can just be directly sent out as a message,
-# hardcoded again. This doesn't need to be ingested by Claude."
+# guarantee that a model relays deterministic output. A "run this, paste it
+# verbatim, unconditional" step inside /evening was dropped on its very first real
+# run, because CLAUDE.md's voice rule tells every run to suppress status-checklist
+# scaffolding. Output that only needs sending never needs a model.
 #
 # So: no Claude, no model, no decision. Read the schema, read the day's row,
 # POST the result to the bot. The only judgement is the skip below.
 #
-#   Skips silently when the day's row has 0 open fields — the checklist exists to
-#   show what is LEFT to report, so a complete row has nothing to say.
+#   Skips silently when the day's row has 0 open fields and there are no
+#   workday-close reminders — the checklist exists to show what is LEFT to do,
+#   so a complete weekend row has nothing to say.
 #
 # Log: .git/ravensnest-evening.log     Manual run: systemctl start ravensnest-evening
 #                                      Preview:    .claude/vps/evening_checklist_push.sh --dry-run
@@ -35,7 +34,7 @@ cd "$REPO" || exit 1
 say() { echo "$(date +%FT%T%z) $*" | tee -a "$LOG"; }
 
 # The date is resolved here, in local time, not passed in — a timer that fires at
-# 22:30 host-local time is always reporting on the day it fires.
+# 17:30 (weekdays) or 22:30 (weekends) host-local time reports on the day it fires.
 DATE="$(date +%F)"
 
 # Pull first. The bot only pulls when a prompt arrives and the nightly run at
@@ -58,7 +57,8 @@ fi
 
 # Skip a fully-answered day. The script's own last line carries the count, so the
 # count is never re-derived here.
-if printf '%s' "$CHECKLIST" | grep -q '^0 field(s) still open'; then
+if printf '%s' "$CHECKLIST" | grep -q '^0 field(s) still open' \
+   && ! printf '%s' "$CHECKLIST" | grep -q '^Workday close:'; then
   say "$DATE: 0 fields open - nothing to ask, not sending"
   exit 0
 fi

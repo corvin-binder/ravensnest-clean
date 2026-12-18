@@ -1,6 +1,6 @@
 ---
 name: career-application
-description: "Write, revise, or review CVs, cover letters, motivation letters, and application answers in content/career/applications/. Use for any job-application task, including feedback on user-edited drafts and application-folder upkeep."
+description: Write, revise or review CVs, cover letters and application answers under content/career/.
 ---
 
 # Career Application
@@ -18,7 +18,7 @@ Use the career library as evidence and preserve the user's language and decision
    - the target application's `CLAUDE.md`
    - any `_index.md` between those files and the artifact
 3. Read `content/career/application_playbook.md` and `content/career/submission_plan.md`.
-4. Read `.claude/skills/writing-style/SKILL.md` directly. The in-repo copy is canonical.
+4. Read `.claude/skills/writing-style/SKILL.md`.
 5. Read the complete artifact being edited. Inspect `git status`, `git diff -- <path>`, and relevant rename history so the user's latest edits are visible. For an untracked or moved file, compare against the prior tracked version when one exists.
 6. Read `content/career/cv_master.md` and the relevant sections of `content/career/profile_career.md`, `content/career/cv_background.md`, and `content/career/current_state_career.md`. Search first and expand around the relevant evidence; do not load large files indiscriminately.
 
@@ -38,7 +38,7 @@ Write the application folder's `cv_<company>.md` directly. Never produce an edit
 - Identify the precise job of this artifact and what belongs in the CV or another field instead. Avoid duplicating evidence merely because it is strong.
 - Use only claims supported by the comprehensive career sources or by the user's current input. If useful evidence is missing, name the gap; never invent a client, result, motivation, preference, or level of enthusiasm.
 - Keep company-specific wording in the application folder. If new reusable evidence surfaces, add it to `profile_career.md` or `cv_background.md` before relying on it locally.
-- Follow American English and the canonical writing-style skill. Remove generic admiration, inflated transitions, rhythmic triads, false contrasts, and other AI-shaped connective prose.
+- Follow American English and `/writing-style`. Remove generic admiration, inflated transitions, rhythmic triads, false contrasts, and other AI-shaped connective prose.
 
 ## Match the requested intervention
 
@@ -58,3 +58,4 @@ After editing:
 3. Inspect the final diff to confirm that the user's retained prose was not silently overwritten.
 4. Update the target `CLAUDE.md`, index, playbook, or comprehensive source only when the work changed a durable fact, artifact status, or reusable rule.
 5. Report what changed, any evidence gap left unresolved, and the exact file edited.
+6. When the document is ready to send, ask whether to run the Pangram check on it (`/writing-style` §Pangram check); never run it unasked.

@@ -1,8 +1,9 @@
 ---
 title: Intellectual Formation
+purpose: "How the user's thinking formed: the fields, teachers, books and turning points behind their current outlook."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [history, intellectual]
+tags: [biography, learning]
 ---
 
 # Intellectual Formation

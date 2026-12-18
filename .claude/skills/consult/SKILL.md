@@ -1,6 +1,6 @@
 ---
 name: consult
-description: Read-only library answers about facts, dates, relationships, patterns, counterexamples, or gaps. Not for therapy, debate, decisions, ingestion, or edits.
+description: "Answer read-only questions from the library: what the record says, when something happened, which patterns it holds."
 ---
 
 # Consult the record
@@ -9,8 +9,8 @@ Answer from the record without turning retrieval into therapy, advice, or a writ
 
 ## Read path
 
-1. Read `_prompts/context_repo_structure.md`, then every applicable root-to-target `_index.md` and `CLAUDE.md`.
-2. For "what do I think about X", start in `content/positions/` (and `tensions_positions.md`). Use `_index.md` and `rg` to find the files named by the question, their provenance markers, relevant `content/synthesis/threads/`, and coupled entries in `content/conditions/`.
+1. Take the file from the router table in the root `_index.md` and read the target module's `_index.md`. A single-fact question ends there: read the file or its section and answer.
+2. For a subject, run `python3 .claude/tools/library_find.py topic <subject>`; for anything else wider, `find <terms>` (add `--scope logs` for when something was said, `--scope sources` for the original wording) and read what it ranks first, along with the provenance markers on the passages you use and coupled entries in `content/conditions/` and `content/synthesis/threads/`. "What do I think about X" starts with `topic <X>`, which names the position file, then `content/positions/` and `tensions_positions.md`. Read `_prompts/context_repo_structure.md` only when the question spans the layers.
 3. Read current-state files when the question is current, history when it is chronological, and the raw source when a hedge or quotation matters.
 4. Do not answer from a summary or profile alone when a more specific record exists.
 

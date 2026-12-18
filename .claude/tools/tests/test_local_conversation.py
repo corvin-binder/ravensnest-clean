@@ -187,5 +187,137 @@ class ConversationTests(unittest.TestCase):
             server.server_close()
 
 
+class FakeClaude:
+    """Stands in for `subprocess.Popen` of a Brutus run: records each call, answers with JSON."""
+    calls = []
+
+    def __init__(self, cmd, **kwargs):
+        prompt_file = Path(cmd[cmd.index("--system-prompt-file") + 1])
+        FakeClaude.calls.append({"cmd": cmd, "env": kwargs["env"], "cwd": kwargs["cwd"],
+                                 "system": prompt_file.read_text(), "prompt_file": prompt_file})
+        self.returncode, self.pid = 0, 0
+
+    def communicate(self, prompt=None, timeout=None):
+        FakeClaude.calls[-1]["input"] = prompt
+        n = len(FakeClaude.calls)
+        return json.dumps({"result": f"Answer {n}", "session_id": "sess-1", "is_error": False}), ""
+
+
+class BrutusDeskTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        folder = self.root / "_steward"
+        folder.mkdir()
+        (self.root / "_prompts").mkdir()
+        for name, text in {"prompt_steward.md": "You are Brutus, the steward.", "soul_steward.md": "I am Brutus.",
+                           "commitments_steward.md": "1. Nothing hidden.", "positions_steward.md": "No unread folder.",
+                           "conversations_steward.md": ""}.items():
+            (folder / name).write_text(f"---\ntitle: x\n---\n\n{text}\n")
+        (self.root / "_prompts" / "persona_brutus.md").write_text("---\ntitle: v\n---\n\nBlunt before gentle.\n")
+        self.st = chat.steward_module()
+        FakeClaude.calls = []
+        self.session = chat.BrutusSession(self.root, "fable", "high")
+
+    def tearDown(self):
+        self.session.close()
+        self.temp.cleanup()
+
+    def turn(self, text):
+        with patch.object(subprocess, "Popen", FakeClaude), patch.dict(os.environ, {"ANTHROPIC_API_KEY": "no"}):
+            self.session.send(text)
+            settle(self.session)
+        return FakeClaude.calls[-1]
+
+    def test_first_and_resumed_turn_commands_and_both_sides_logged(self):
+        self.st.append(self.root, "user", "telegram", "Earlier on the phone.")
+        self.assertEqual(self.session.public()["messages"][0]["content"], "Earlier on the phone.")
+        first = self.turn("Hello at the desk.")
+        cmd = first["cmd"]
+        self.assertNotIn("--safe-mode", cmd)
+        self.assertNotIn("--tools", cmd)
+        self.assertNotIn("--resume", cmd)
+        self.assertEqual(cmd[cmd.index("--model") + 1], "fable")
+        self.assertEqual(cmd[cmd.index("--effort") + 1], "high")
+        self.assertEqual(cmd[cmd.index("--max-turns") + 1], "200")
+        self.assertEqual(cmd[cmd.index("--allowedTools") + 1], self.st.TOOLS)
+        self.assertEqual(first["env"]["RAVENSNEST_STEWARD_SEAT"], "desk")
+        self.assertNotIn("ANTHROPIC_API_KEY", first["env"])
+        self.assertEqual(Path(first["cwd"]), self.root)
+        self.assertIn("Earlier on the phone.", first["system"])
+        self.assertNotIn("Hello at the desk.", first["system"])
+        self.assertEqual(first["input"], "Hello at the desk.")
+        self.assertFalse(first["prompt_file"].exists())
+        entries = self.st.open_conversation(self.root)["entries"]
+        self.assertEqual([(e["speaker"], e["seat"], e["text"]) for e in entries],
+                         [("User", "telegram", "Earlier on the phone."), ("User", "desk", "Hello at the desk."),
+                          ("Brutus", "desk", "Answer 1")])
+        self.assertEqual(self.session.data["session"], "sess-1")
+        self.assertEqual(self.session.data["cursor"], self.st.count(self.root))
+        second = self.turn("And now?")
+        self.assertEqual(second["cmd"][second["cmd"].index("--resume") + 1], "sess-1")
+        self.assertEqual(second["input"], "And now?")   # nothing said elsewhere meanwhile
+
+    def test_resumed_turn_carries_what_was_said_elsewhere(self):
+        self.turn("First.")
+        self.st.append(self.root, "user", "telegram", "Said on the phone in between.")
+        call = self.turn("Back at the desk.")
+        self.assertIn("--resume", call["cmd"])
+        self.assertIn("Said on the phone in between.", call["input"])
+        self.assertTrue(call["input"].endswith("Back at the desk."))
+        self.assertNotIn("First.", call["input"])
+
+    def test_failed_run_still_logs_the_message_and_shows_the_error(self):
+        class Failing(FakeClaude):
+            def communicate(self, prompt=None, timeout=None):
+                self.returncode = 1
+                return json.dumps({"is_error": True, "result": "usage limit reached"}), ""
+        with patch.object(subprocess, "Popen", Failing):
+            self.session.send("Are you there?")
+            settle(self.session)
+        self.assertIn("usage limit reached", self.session.error)
+        entries = self.st.open_conversation(self.root)["entries"]
+        self.assertEqual([(e["speaker"], e["text"]) for e in entries], [("User", "Are you there?")])
+        self.assertIsNone(self.session.data["session"])
+
+    def test_new_closes_the_conversation_and_drops_the_session(self):
+        self.turn("Topic one.")
+        with patch.object(self.st, "digest", return_value=(1, "wrote one digest")) as digest:
+            with patch.object(subprocess, "Popen", FakeClaude):
+                self.session.send("/new")
+            deadline = time.monotonic() + 3
+            while self.session.notice.endswith("…") and time.monotonic() < deadline:
+                time.sleep(.01)
+        digest.assert_called_once_with(self.root, latest=True)
+        self.assertEqual(self.session.notice, "Digest written.")
+        self.assertIsNone(self.session.data["session"])
+        self.assertEqual(self.session.public()["messages"], [])
+        self.assertEqual(len(self.st.conversations(self.root)), 2)
+        state = json.loads((self.root / ".local_conversations" / "steward" / "desk.json").read_text())
+        self.assertIsNone(state["session"])
+        call = self.turn("Something else entirely.")
+        self.assertNotIn("--resume", call["cmd"])
+        self.assertNotIn("Topic one.", call["system"].split("## The conversation that is open now")[1])
+
+    def test_a_conversation_ended_elsewhere_starts_a_fresh_session(self):
+        self.turn("Desk topic.")
+        self.st.close(self.root, "telegram")
+        call = self.turn("New thing.")
+        self.assertNotIn("--resume", call["cmd"])
+
+    def test_nothing_is_written_for_ingestion(self):
+        self.turn("Hello.")
+        self.assertFalse((self.root / "content").exists())
+        self.assertFalse((self.root / "daily_logs").exists())
+
+
+class BrutusAbsentTests(unittest.TestCase):
+    def test_refuses_without_a_steward(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(ValueError) as caught:
+                chat.BrutusSession(Path(temp), "fable", "high")
+            self.assertIn("keeps no steward", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

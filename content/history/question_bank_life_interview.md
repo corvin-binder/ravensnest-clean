@@ -1,7 +1,9 @@
 ---
 title: Life Interview Question Inventory
+purpose: "Prompts for life-narration sessions, grouped by theme, used to gather material for the history and identity files."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [biography]
 ---
 
 # Life interview question inventory

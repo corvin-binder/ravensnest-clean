@@ -1,6 +1,6 @@
 ---
 name: morning-deck
-description: "Monthly curation of the morning repetition deck in content/wisdom/morning_repetition.md. Use when the recurring task calls for it, the user asks to update the deck, or wisdom, identity, habits, blind spots, or conditions changed a lot."
+description: Monthly curation of the morning repetition deck in content/wisdom/morning_repetition.md.
 effort: high
 ---
 
@@ -76,7 +76,7 @@ Scan the inputs for newly integrated or underrepresented material:
 
 Add or update cards only when the reminder passes the review criteria.
 
-Also check `content/positions/` for **promotion to wisdom**. A position that has held through at least two tests, and that the user now states without being argued into it, is proposed as a wisdom entry, and may earn a card. Wisdom is reserved for what they reflexively endorse (`content/positions/_index.md`), so promotion needs their yes. The reverse too: a wisdom entry they argued against in a recent session gets flagged, not quietly edited.
+Also check `content/positions/` for **promotion to wisdom**. A position that has held through at least two tests, and that the user now states without being argued into it, is proposed as a wisdom entry, and may earn a card. Wisdom is reserved for what the user reflexively endorses (`content/positions/_index.md`), so promotion needs their yes. The reverse too: a wisdom entry the user argued against in a recent session gets flagged for them, not quietly edited.
 
 ### 3. Preserve Variety
 
@@ -99,7 +99,7 @@ Append a brief item under `## Review History`:
 - YYYY-MM-DD - Reviewed against current wisdom, identity, and conditions files. Added X, revised Y, made Z dormant. Notes: ...
 ```
 
-If the review was triggered by a recurring task, follow the normal task completion and recurring-task lifecycle: mark/archive the task in `content/tasks/todo.md`, push to Google Tasks, and update `content/tasks/recurring_tasks.md` with the next due date.
+If the review was triggered by a recurring task, follow the normal task completion and recurring-task lifecycle: mark/archive the task in `content/tasks/todo*.md`, push to Google Tasks, and update `content/tasks/recurring_tasks.md` with the next due date.
 
 ### 5. Report
 

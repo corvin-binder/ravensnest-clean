@@ -74,6 +74,7 @@ REQUIRED_SKILLS = {
     "calendar",
     "career-application",
     "cmv",
+    "completeness-check",
     "conversation-log",
     "debrief",
     "decide",
@@ -84,8 +85,8 @@ REQUIRED_SKILLS = {
     "evening",
     "harness-check",
     "incorporate",
-    "ingest",
     "inquiry",
+    "ledger",
     "morning",
     "morning-deck",
     "napkin",
@@ -197,7 +198,7 @@ def markdown_files() -> list[Path]:
         ROOT / "SETUP.md",
         ROOT / ".claude",
         ROOT / ".codex",
-        ROOT / "career",
+        ROOT / "content" / "career",
     ]
     result: set[Path] = set()
     for path in roots:
@@ -215,7 +216,7 @@ def skip_reference(raw: str) -> bool:
         not raw
         or raw.startswith(("#", "http://", "https://", "mailto:", "tel:"))
         or raw in {".claude/settings.local.json", ".codex/hooks.json", "AGENTS.md"}
-        or any(token in raw for token in ("${", "$ARGUMENTS", "<", ">", "*", "|"))
+        or any(token in raw for token in ("${", "$ARGUMENTS", "<", ">", "*", "|", "[", "YYYY"))
     )
 
 
@@ -223,7 +224,7 @@ def resolve_reference(source: Path, raw: str) -> Path | None:
     target = unquote(raw.strip().strip("<>")).split("#", 1)[0].split("?", 1)[0]
     if skip_reference(target):
         return None
-    if target.startswith((".claude/", ".codex/", ".agents/", "content/career/")):
+    if target.startswith((".claude/", ".codex/", ".agents/", "content/")):
         return ROOT / target
     return source.parent / target
 
@@ -242,7 +243,7 @@ def check_relative_references() -> None:
             candidates = list(markdown_link.findall(line))
             if path.name in PATH_DOC_NAMES or path.parent.name == "applications":
                 for raw in code_span.findall(line):
-                    if raw.startswith(("../", "./", ".claude/", ".codex/", ".agents/", "content/career/")):
+                    if raw.startswith(("../", "./", ".claude/", ".codex/", ".agents/", "content/")):
                         candidates.append(raw)
             for raw in candidates:
                 raw = raw.strip()

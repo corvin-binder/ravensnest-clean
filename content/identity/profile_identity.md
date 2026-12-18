@@ -1,7 +1,9 @@
 ---
 title: Profile
+purpose: "Factual snapshot of the user: basics, current role, background, skills and tools, read for quick orientation in any new context."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [biography]
 ---
 
 # Profile

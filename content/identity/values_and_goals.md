@@ -1,7 +1,9 @@
 ---
 title: Values and Goals
+purpose: "The reconciled synthesis of stated and revealed values, decision-making preferences, and active and aspirational goals, read for planning and decision support."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [values]
 ---
 
 # Values and Goals

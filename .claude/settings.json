@@ -2,6 +2,52 @@
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
+  "permissions": {
+    "allow": [
+      "Bash(pwd)",
+      "Bash(git push)",
+      "Bash(git push:*)",
+      "Read(/repos/*/repositories/**)",
+      "Edit(/repos/*/repositories/**)",
+      "WebSearch",
+      "mcp__brave-search__brave_web_search",
+      "mcp__workspace-mcp__list_tasks",
+      "mcp__workspace-mcp__list_task_lists",
+      "mcp__workspace-mcp__get_task",
+      "mcp__workspace-mcp__manage_task",
+      "mcp__workspace-mcp__manage_task_list",
+      "mcp__workspace-mcp__list_calendars",
+      "mcp__workspace-mcp__get_events",
+      "mcp__workspace-mcp__manage_event",
+      "mcp__workspace-mcp__query_freebusy",
+      "mcp__workspace-mcp__search_gmail_messages",
+      "mcp__workspace-mcp__get_gmail_message_content",
+      "mcp__workspace-mcp__get_gmail_messages_content_batch",
+      "mcp__workspace-mcp__get_gmail_thread_content",
+      "mcp__workspace-mcp__get_gmail_threads_content_batch",
+      "mcp__workspace-mcp__get_gmail_attachment_content",
+      "mcp__workspace-mcp__list_gmail_labels"
+    ],
+    "deny": [
+      "Bash(sudo:*)",
+      "Bash(chmod:*)",
+      "Bash(chown:*)",
+      "Bash(alias:*)",
+      "Bash(mkfs:*)",
+      "Bash(shutdown:*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/Library/Keychains/**)",
+      "Read(./.env)",
+      "Read(./**/.env)"
+    ],
+    "ask": [
+      "Bash(rm:*)",
+      "Bash(wget:*)",
+      "Bash(pip install:*)",
+      "Bash(npm install:*)"
+    ]
+  },
   "enableAllProjectMcpServers": true,
   "hooks": {
     "UserPromptSubmit": [
@@ -16,7 +62,43 @@
             "type": "command",
             "command": "python3",
             "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/run_receipt.py",
+              "prompt"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/run_tier.py"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/completeness_check.py",
+              "prompt"
+            ],
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/tools/steward.py",
+              "hook"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/work_log.py",
+              "prompt"
             ],
             "timeout": 10
           }
@@ -47,11 +129,81 @@
             "timeout": 900
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/tools/mirror_repo_context.py",
+              "--quiet",
+              "--report-pulls"
+            ],
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/tools/precheck_push.py",
+              "install",
+              "--quiet"
+            ],
+            "timeout": 15
+          }
+        ]
       }
     ],
     "Stop": [
       {
         "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/run_receipt.py",
+              "stop"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/work_log.py",
+              "stop"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/completeness_check.py",
+              "stop"
+            ],
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/tools/steward.py",
+              "hook"
+            ],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/tools/mirror_repo_context.py",
+              "--quiet"
+            ],
+            "timeout": 30
+          },
           {
             "type": "command",
             "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/vps-sync.sh\"",
@@ -95,6 +247,19 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/repo_push_policy.py"
+            ],
+            "timeout": 15
+          }
+        ]
+      },
+      {
         "matcher": "Read|Edit|Write|Bash",
         "hooks": [
           {
@@ -103,6 +268,33 @@
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect_secrets.js"
             ]
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/kill_guard.py"
+            ],
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/run_receipt.py",
+              "pre"
+            ],
+            "timeout": 15
           }
         ]
       }
@@ -120,63 +312,48 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/ledger_context.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/run_receipt.py",
+              "post"
+            ],
+            "timeout": 15
+          }
+        ]
       }
-    ]
-  },
-  "permissions": {
-    "allow": [
-      "Bash(ls:*)",
-      "Bash(rg:*)",
-      "Bash(pwd)",
-      "Bash(find:./*)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(git status)",
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "WebSearch",
-      "mcp__brave-search__brave_web_search",
-      "mcp__workspace-mcp__list_tasks",
-      "mcp__workspace-mcp__list_task_lists",
-      "mcp__workspace-mcp__get_task",
-      "mcp__workspace-mcp__manage_task",
-      "mcp__workspace-mcp__manage_task_list",
-      "mcp__workspace-mcp__list_calendars",
-      "mcp__workspace-mcp__get_events",
-      "mcp__workspace-mcp__manage_event",
-      "mcp__workspace-mcp__query_freebusy",
-      "mcp__workspace-mcp__search_gmail_messages",
-      "mcp__workspace-mcp__get_gmail_message_content",
-      "mcp__workspace-mcp__get_gmail_messages_content_batch",
-      "mcp__workspace-mcp__get_gmail_thread_content",
-      "mcp__workspace-mcp__get_gmail_threads_content_batch",
-      "mcp__workspace-mcp__get_gmail_attachment_content",
-      "mcp__workspace-mcp__list_gmail_labels"
     ],
-    "deny": [
-      "Bash(sudo:*)",
-      "Bash(chmod:*)",
-      "Bash(chown:*)",
-      "Bash(alias:*)",
-      "Bash(mkfs:*)",
-      "Bash(shutdown:*)",
-      "Read(~/.ssh/**)",
-      "Read(~/.gnupg/**)",
-      "Read(~/Library/Keychains/**)",
-      "Read(./.env)",
-      "Read(./**/.env)"
-    ],
-    "ask": [
-      "Bash(rm:*)",
-      "Bash(mv:*)",
-      "Bash(cp:*)",
-      "Bash(curl:*)",
-      "Bash(wget:*)",
-      "Bash(for:*)",
-      "Bash(git push:*)",
-      "Bash(pip install:*)",
-      "Bash(npm install:*)"
+    "PermissionRequest": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/allow_bot_harness_edits.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "autoMemoryEnabled": false

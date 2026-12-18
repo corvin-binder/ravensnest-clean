@@ -1,7 +1,9 @@
 ---
 title: Expertise
+purpose: "The user's knowledge level by domain, so explanations and teaching are pitched at the right depth."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [work]
 ---
 
 # Expertise

@@ -1,7 +1,7 @@
 ---
 title: Wisdom
 created: YYYY-MM-DD
-last_updated: 2026-08-20
+last_updated: YYYY-MM-DD
 ---
 
 # Wisdom
@@ -27,8 +27,8 @@ Distilled understanding and the thinking layer beneath it. Everything from settl
 | Folder | What goes here | File format |
 |--------|----------------|-------------|
 | `observations/` | Patterns noticed about self, life, or the world. Things worth recording even without immediate use. | `YYYY-MM-DD_title.md` |
-| `article_ideas/` | Seeds for writing-lib pieces — a title, a hook, a rough angle. Not drafts (those go in writing-lib). | `title.md` |
-| `reminders/` | Situational wisdom — "when X comes up, remember Y." | `topic.md` |
+| `article_ideas/` | Seeds for writing-lib pieces — a title, a hook, a rough angle. Not drafts (those go in writing-lib). | `article_idea_<topic>.md` |
+| `reminders/` | Situational wisdom — "when X comes up, remember Y." | `reminder_<topic>.md` |
 | `long_term_vision/` | 5-10 year thinking. What you're building toward at the largest scale. Not goal-setting — vision. | Free-form |
 
 ---
@@ -42,7 +42,7 @@ Distilled understanding and the thinking layer beneath it. Everything from settl
 
 If something is still forming, it belongs in `content/wisdom/observations/` first. Promote to a flat file when it has proven itself.
 
-When adding or revising wisdom, also check `morning_repetition.md` if the insight should recur in morning briefings.
+When adding or revising wisdom, also check `morning_repetition.md` if the insight should recur in morning briefings. The deck is not a duplicate index; add only reminders that are action-guiding and easy to forget.
 
 ---
 
@@ -56,4 +56,4 @@ For `lessons.md`, add an optional `*Learned from:*` line recording the origin.
 
 ## Adding new wisdom
 
-Use `/wisdom` to add an entry interactively. Or edit the file directly. The test: is this settled enough that it should travel with you? If yes, add it.
+Use `/wisdom` to add an entry interactively, or edit the file directly. The test is the one at the top: does the user reflexively endorse it, without being argued into it? If yes, add it; if they are still arguing or testing it, it goes to `../positions/`.

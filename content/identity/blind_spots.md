@@ -1,7 +1,9 @@
 ---
 title: Blind Spots and Recurring Patterns
+purpose: "The user's active failure modes and recurring patterns, each with compensating strategies and an instance log that /pattern appends to."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [psychology]
 ---
 
 # Blind Spots and Recurring Patterns

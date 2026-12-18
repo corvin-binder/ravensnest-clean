@@ -1,8 +1,9 @@
 ---
 title: Tracking Schema
+purpose: "Canonical definitions of the tracked daily fields, with the 1 to 5 anchors and yes/no questions, read by /track and /evening when rating a day."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [tracking, schema, self-measurement]
+tags: [routines, tracking]
 ---
 
 # Tracking Schema

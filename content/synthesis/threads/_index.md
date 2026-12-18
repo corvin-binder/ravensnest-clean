@@ -1,7 +1,7 @@
 ---
 title: Synthesis Threads
-created: 2026-08-22
-last_updated: 2026-08-22
+created: YYYY-MM-DD
+last_updated: YYYY-MM-DD
 ---
 
 # Synthesis threads

@@ -1,6 +1,6 @@
 ---
 name: transcribe
-description: Transcribe audio (.mp3, .m4a, .wav, .ogg, .opus, .flac, .webm) with transcribe.py, file the transcript into content/zources/ and delete the audio. Runs as a Sonnet subagent that cannot see the chat; pass the audio path(s) and what only the chat knows (keep the recording, project folder, language). Returns transcript paths to route. Use whenever audio needs transcription, including inside pipelines.
+description: Transcribe audio with transcribe.py into content/zources/ and delete the audio once saved. Use whenever audio needs transcription.
 model: sonnet
 effort: low
 context: fork
@@ -15,34 +15,36 @@ In Claude Code this runs as a forked subagent on Sonnet: it gets this file and t
 
 The arguments name one or more audio files, and may add: `keep audio` (someone is owed the recording), a writing-lib project folder, a language, an expected speaker count, a line of context for `--prompt`. If no file is named or a named file does not exist, stop and say so.
 
-The script is `.claude/tools/transcribe.py` under the current repo root — run it directly. If it is not there, say so rather than guessing a path.
+## Where the audio is
+
+Recordings in `content/phone_audio/` are gitignored and never committed, so they exist only in the checkout they were dropped into, which is the primary one. In a Claude app session the cwd is a linked worktree and will not contain them. If a named file is not under the cwd, look for the same relative path under the primary checkout (`git rev-parse --path-format=absolute --git-common-dir`, then its parent folder), transcribe it from there, write the transcript into the cwd's `content/zources/`, and delete the audio in the primary checkout. Any other large recording follows the same rule: the turn-end sync leaves files over 50 MB out of its commit, because GitHub rejects files over 100 MB.
 
 ## Script path
 
-`<repo_root>/.claude/tools/transcribe.py`, where `<repo_root>` is the cwd or its nearest ancestor containing `.claude/`. Sibling repos in this tree (e.g. a neighbouring writing repo) keep their own in-sync copy under their own `.claude/tools/`; use whichever sits under the current repo root.
+`<repo_root>/.claude/tools/transcribe.py`, where `<repo_root>` is the cwd or its nearest ancestor containing `.claude/`. Sibling repos in this tree (e.g. a neighbouring writing repo) keep their own in-sync copy under their own `.claude/tools/`; use whichever sits under the current repo root. If it is not there, say so rather than guessing a path.
 
 ## Invocations
 
 Single file — transcript saved next to input as `transcript_<stem>.md`:
 ```bash
-python <script> <audio_file>
+python3 <script> <audio_file>
 ```
 
 Batch — runs in parallel, one output per input:
 ```bash
-python <script> <audio1> <audio2> <audio3>
+python3 <script> <audio1> <audio2> <audio3>
 ```
 
 Route output to a project folder:
 ```bash
-python <script> <audio> --output-dir active_projects/<topic>/
+python3 <script> <audio> --output-dir active_projects/<topic>/
 ```
 
 ## Ravensnest input routing (personal voice notes)
 
 A voice note delivered as personal input (dropped in `content/phone_audio/`, the repo root, or handed over in `/ingest`) is a disposable source. After the script produces `transcript_<stem>.md`:
 1. **Rename + move** the transcript into `content/zources/` as `YYYY-MM-DD_<descriptive_slug>.md` (date = recording/delivery date; slug = a few words on the content, matching existing `content/zources/` names). Never keep the raw `transcript_<stem>.md` name.
-2. **Add frontmatter**: `title`, `date`, `type: voice_note`, `source_audio` (original filename), `tags: [...]`. Keep the transcript body below.
+2. **Add frontmatter**: `title`, `date`, `type: voice_note`, `source_audio` (original filename), `tags: [...]` (one to three domains, then the people and projects it is about, from the vocabulary in `_tags.md`). Keep the transcript body below.
 3. **Delete the source audio file** once the transcript is confirmed saved (non-empty), unless the arguments say `keep audio`. Audio is not retained.
 4. Do not route the content. The caller does that on its own model, via `/ingest` or the skill that called this one.
 
@@ -59,6 +61,7 @@ Audio sitting in the writing repo's audio inbox (for example an `audio_in/<topic
 - `--keyterms-file <path>` — file of domain terms, one per line
 - `--prompt "<context>"` — context prompt up to 1500 words
 - `--language <code>` — language hint (e.g., `de`, `fr`)
+- `--timestamps` — prefix each speaker turn with its start time
 
 ## Requirements
 
@@ -73,4 +76,4 @@ The final message is all the caller receives, so keep it to this, per file: the 
 - **Build the keyterms file from repo data, not by hand.** A list assembled from `content/people/`, `content/projects/` and any event's attendee export (`transcribe.py` caps `keyterms_prompt` at 1000 terms) returns proper names clean where earlier voice notes garbled them. Pair it with `--prompt` naming the event and the recurring topics.
 - **A long recording looks hung and is not.** `transcribe.py` prints nothing during upload; a 60-minute file takes minutes before the first `processing...` line. Run it in the background and poll the log; do not kill it or conclude the API key is wrong.
 - **Recurring garbles:** uncommon first names and event names come back as near-homophones (a short foreign name as two or three different English names, a community event name as a similar-sounding phrase). Keep the repo's own recurring mishearings listed here as they surface, and cross-check names against `now.md` and `content/people/` before routing.
-- **Similar names collapse into one string, and speaker labels do not separate them.** When two people in the user's life share a near-identical name, the transcript cannot tell them apart. Mark `[UNCERTAIN]` rather than guessing.
+- **Similar names collapse into one string, and speaker labels do not separate them.** When two people in the user's life share a near-identical name, the transcript and phone dictation in chat cannot tell them apart. Decide from context (which household, project or topic the passage is about) and mark `[UNCERTAIN]` when context does not settle it.

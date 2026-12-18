@@ -1,6 +1,6 @@
 ---
 name: incorporate
-description: Integrate substantive self-model-shifting sources through facts, interpretation, and wisdom with provenance. Use `/ingest` for simple capture; `gated` enables per-layer approval.
+description: Three-layer integration of a substantive source (facts, interpretation, wisdom), logged to _log/incorporate/. /incorporate @path; 'gated' pauses per layer.
 ---
 
 ## When to use this skill
@@ -23,6 +23,8 @@ Duplication across files is expected — the same insight may need different for
 
 Grounding and authorship are separate. The user's own statements and explicitly endorsed interpretations may enter normal prose. Agent-originated interpretations remain in `> **Reading** (agent, YYYY-MM-DD; unratified): ...` blocks or `content/_questions_library.md` until the user engages with them. `[UNCERTAIN]` marks confidence, not ownership.
 
+**What the user said travels as they said it.** Quote the user in quotation marks where the wording matters; paraphrase in your own words everywhere else, and never blend the two. Their qualifiers stay attached to the claim ("lately", "possibly", "for now", "I'm not sure"), a list stays the list the user gave, and a date or a name the user did not give is not supplied. A word that looks like a dictation slip gets `[UNCERTAIN]`, not a silent fix. Example: the user dictates *"I think the new desk setup is maybe helping my back, at least this week"*; the entry reads *"Thinks the new desk setup is \"maybe helping\" their back, \"at least this week\""*, not *"The new desk setup helps their back."* The same holds for work: a step is reported done only with the receipt the workflow names (the row written, the push made, the log entry there). `/ingest`, `/debrief`, `/evening` and `/track` follow this paragraph.
+
 ---
 
 ## Default mode: autonomous
@@ -35,7 +37,7 @@ For a long introspective or narrative source, ensure the source has a short cali
 
 ```markdown
 > **Calibration.** Recorded YYYY-MM-DD.
-> State/context: <only what the source or user states>.
+> State/context: <only what the source or the user states>.
 > Limitations: <state-coloring, missing context, or "state not reported">.
 ```
 
@@ -68,10 +70,12 @@ Do not infer mood or diagnosis. Preserve the raw body unchanged and weight state
 
 If this incorporation was triggered by the user explicitly disagreeing with an agent interpretation or repo conception, also apply `/disagreement`: identify the old conception, the replacement, why the old version was wrong, and any remaining uncertainty.
 
+In every pass, edit target files to their current truth: a source that corrects or sharpens what a file says rewrites the passage flat, with no "previously" or "was X, now Y" (CLAUDE.md §Write the current truth, not the revision). Before/after lives in the log's *Replaced conceptions* section; dated history goes only to `_evolution.md` or a position's evolution, and only for a real shift in the user, not for a repo error.
+
 ### After the three passes
 
-1. **Write the log entry.** Create `_log/incorporate/YYYY-MM-DD_source_name.md` with the structure shown in [Log entry format](#log-entry-format) below.
-2. **Move source.** If the source is in `content/zources/` (not already in `content/zources/processed/`), move it to `content/zources/processed/`.
+1. **Write the log entry.** Create `_log/incorporate/incorporation_YYYY-MM-DD_source_name.md` with the structure shown in [Log entry format](#log-entry-format) below.
+2. **Move source.** If the source is in `content/zources/` or `content/zources/processed/`, move it to the `integrated` folder of `content/zources/` (create it if missing), set `integration: full` and `authorship:` in its frontmatter, and update backticked paths that pointed at its old place.
 3. **Surface the chat summary.** See [Chat summary format](#chat-summary-format).
 4. **Cross-system flags.** If the source touched writing-lib or company-lib territory, mention what was placed there (or what wasn't, if the call was to leave it alone). Don't auto-write to either; offer if relevant.
 5. **Audit flag.** For a long or many-file integration, recommend a separate `/audit-incorporation` pass; do not run it automatically.
@@ -109,7 +113,7 @@ What happened, what was said, what was noticed. Minimal interpretation.
 | Factual snapshot updates (age, role, location, skills) | `content/identity/profile_identity.md` |
 | Uninterpreted observations *of* the user that don't fit profile/history/medical | `content/identity/observations.md` |
 | Medical, dietary, physical facts | `content/identity/medical.md` |
-| **Stated preference** — what the user explicitly said they value, believes, or prefers | `content/identity/stated_values.md` |
+| **Stated preference** — what the user explicitly said they value, believe, or prefer | `content/identity/stated_values.md` |
 | **Revealed preference** — what observed behavior suggests they value, even if unstated or contradicted | `content/identity/revealed_values.md` |
 | **Position** — the user's view on a topic in the world, with their hedges | `content/positions/position_<topic>.md` (tension check per `content/positions/_index.md`) |
 | Reflective observations *by* the user, not yet distilled | `content/wisdom/observations/YYYY-MM-DD_title.md` |
@@ -166,26 +170,26 @@ Each with provenance `[src: YYYY-MM-DD source_filename]`. The gap between them i
 - The same insight written as a fact in `content/history/`, an interpretation in `psychology.md`, and a principle in `content/wisdom/principles.md` is valid and expected. Let phrasing serve the destination.
 - Provenance markers (`[src: YYYY-MM-DD source_filename]`) carry the lineage — no cross-references required between formulations.
 - Provenance does not identify authorship. Keep agent-originated readings typographically marked until the user engages with them.
-- For substantive identity/psychology claims, also tag with `[observed: YYYY-MM-DD]`.
+- For substantive identity or psychology claims, also tag with `[observed: YYYY-MM-DD]`.
 
 ---
 
 ## Log entry format
 
-`_log/incorporate/YYYY-MM-DD_source_name.md`:
+`_log/incorporate/incorporation_YYYY-MM-DD_source_name.md`:
 
 ```markdown
 ---
 title: Incorporate Run — YYYY-MM-DD <source name>
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-source: content/zources/processed/<filename>
+source: content/zources/integrated/<filename>
 mode: autonomous   # or "gated" if user invoked the gated mode
 ---
 
 # Incorporate Run — YYYY-MM-DD <source name>
 
-Source: `content/zources/processed/<filename>`
+Source: `content/zources/integrated/<filename>`
 Mode: autonomous
 
 ---
@@ -257,7 +261,7 @@ After writing all files and the log entry, surface a short summary in the chat:
 Main takeaways:
 - <2-4 bullets on the substantive content — what this source actually contributed to the self-model>
 
-Full log: _log/incorporate/YYYY-MM-DD_source_name.md
+Full log: _log/incorporate/incorporation_YYYY-MM-DD_source_name.md
 ```
 
 Keep it scannable. The substance lives in the log; the chat is a pointer.
@@ -266,6 +270,6 @@ Keep it scannable. The substance lives in the log; the chat is a pointer.
 
 ## Coordination with /ingest, /debrief, /evening
 
-- `/ingest`, `/debrief`, and `/evening` auto-invoke `/incorporate` when their escalation rules trigger (values, motivations, self-claims, contradictions, anything that would touch interpretive files). They do not pause to ask first.
+- `/ingest`, `/debrief`, `/evening` and `/track` auto-invoke `/incorporate` when their escalation rules trigger (values, motivations, self-claims, contradictions, anything that would touch interpretive files). They do not pause to ask first.
 - `/incorporate` can also be invoked directly with a source path: `/incorporate @content/zources/processed/filename.md`.
-- If invoked with no argument, ask the user to name the source, or offer the most recently processed file in `content/zources/processed/`.
+- If invoked with no argument, ask the user to name the source, or offer the most recent file in `content/zources/processed/`, the sources routed in conversation that have not had a full pass.

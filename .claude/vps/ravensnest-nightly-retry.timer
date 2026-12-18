@@ -1,0 +1,9 @@
+# Host-local time: install_droplet.sh sets the host time zone from RAVENSNEST_TZ.
+[Unit]
+Description=ravensnest second night run at 05:30 local time, for steps the first one had to leave
+
+[Timer]
+OnCalendar=*-*-* 05:30:00
+
+[Install]
+WantedBy=timers.target

@@ -98,6 +98,19 @@ def candidate_paths(payload: dict) -> list:
     return out
 
 
+def in_nested_repo(path: str, root: str) -> bool:
+    """True when the file belongs to another git checkout inside this one (a project clone
+    under repos/, any neighbouring repo): those keep their own conventions, and a fresh clone
+    or pull gives every file a recent mtime, so they would otherwise be flagged wholesale."""
+    root = os.path.normpath(root)
+    current = os.path.dirname(path)
+    while current.startswith(root) and current != root:
+        if os.path.exists(os.path.join(current, ".git")):
+            return True
+        current = os.path.dirname(current)
+    return False
+
+
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
@@ -112,7 +125,7 @@ def main() -> int:
             rel = os.path.relpath(path, root)
         except ValueError:
             continue
-        if rel.startswith("..") or rel.startswith(SKIP_DIRS):
+        if rel.startswith("..") or rel.startswith(SKIP_DIRS) or in_nested_repo(path, root):
             continue
         try:
             stat = os.stat(path)

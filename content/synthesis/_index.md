@@ -23,11 +23,14 @@ Synthesis documents feed back into `content/conditions/` — when a cross-domain
 
 | File | What it contains | Character |
 |------|-----------------|-----------|
-| `cross_domain_patterns.md` | Observed correlations between life domains — work ↔ energy, social ↔ mood, exercise ↔ focus, etc. | Living document, refined over time |
-| `developmental_arcs.md` | Long-running narratives about specific growth edges — trajectories that play out over months or quarters | Living document with append-only arc entries |
-| `queue_deep_integration.md` | High-leverage items the scheduled `/nightly-review` held back for the user's answers and a top-model integration pass | Working queue: open items with `A:` slots, then one line under Integrated |
+| `developmental_arcs.md` | Long-running narratives about specific growth edges — trajectories that play out over months or quarters; also holds observed cross-domain correlations (work ↔ energy, social ↔ mood, exercise ↔ focus) until they're causal enough to graduate to `content/conditions/` | Living document with append-only arc entries |
+| `queue_deep_integration.md` | High-leverage items the scheduled `/nightly-review` held back in the last two weeks for your answers and a top-model integration pass; older unanswered ones are in `queue_deep_integration_backlog.md` | Working queue: open items with `A:` slots, then one line under Integrated |
+| `queue_interaction.md` | What the bots want to raise with you: today's scheduled items, the standing ones that leave only on your word, and an inbox any session adds to (`_prompts/protocol_outreach.md`) | Working queue: Today is rewritten every night by `outreach.py` |
+| `notebook_observations.md` | What the nightly run notices about you from logs, chats and passive data, put to you as outreach questions; agent-authored until you answer | Working notebook: Open, then Answered |
 | `threads/` | Optional cross-domain hubs for recurring patterns that otherwise require repeated reassembly across modules | Current articulation + couplings + append-only arc log + live edges |
 | `weekly_threads/` | Dated weekly synthesis outputs from `/weekly-review` — what patterns emerged this week across domains | One file per week, append-only archive |
+
+Agent-written analyses of the whole library (predictions, inferences, readings) also live here as `analysis_<topic>_<model>.md`, linked in a short list above this section with the model and date. They are unratified agent readings until you engage with them.
 
 ## Relationship to other domains
 

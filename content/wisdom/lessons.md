@@ -1,7 +1,9 @@
 ---
 title: Lessons
+purpose: "Hard-won lessons earned through experience rather than reasoning, one per heading, added through /wisdom and /incorporate."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [philosophy, values]
 ---
 
 # Lessons

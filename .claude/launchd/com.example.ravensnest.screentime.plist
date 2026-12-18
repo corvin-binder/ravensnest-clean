@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.ravensnest.screentime</string>
+
+  <!-- Python is started directly, not through a shell, so Full Disk Access is granted to Python alone.
+       Replace __PYTHON3__ with the absolute path of the Python that has Full Disk Access
+       (`screentime_mac.py doctor` prints it under "running as"), and __RAVENSNEST_ROOT__ with the clone path. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON3__</string>
+    <string>__RAVENSNEST_ROOT__/.claude/tools/screentime_mac.py</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>RAVENSNEST_REPO</key>
+    <string>__RAVENSNEST_ROOT__</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <!-- Once a day, before the 03:00 curation on the droplet reads the file. If the Mac is asleep at 21:30,
+       launchd runs it at the next wake; each run rewrites every day the database still covers. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>21</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/ravensnest-screentime.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/tmp/ravensnest-screentime.err</string>
+</dict>
+</plist>

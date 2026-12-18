@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tell a bridge run which tier it is, and tag its commits with it.
+"""Tell a Telegram run which tier it is, and tag its commits with it.
 
-The Telegram bridge exports RAVENSNEST_RUN_MODEL / RAVENSNEST_RUN_EFFORT into the
-Claude process it spawns (see /droplet, "Run tiers"). Desk sessions carry neither,
+The bots (telegram_daily.py) export RAVENSNEST_RUN_MODEL / RAVENSNEST_RUN_EFFORT into the
+Claude process they spawn (see /droplet, "Run tiers"). Desk sessions carry neither,
 so every mode below is silent there.
 
     run_tier.py            UserPromptSubmit hook: print the tier's working rules
@@ -12,7 +12,8 @@ so every mode below is silent there.
 Tiers:
     fast      sonnet, haiku            facts and mechanics only; reviewed at 03:00
     standard  opus <= high, fable < high   full work; reviewed at 03:00
-    deep      opus xhigh/max, fable high+  full work; not reviewed
+    deep      opus xhigh/max, fable high+  full work; not reviewed, except the steward's runs
+                                           (`Run-Bot: brutus`), which are reviewed at any tier
 """
 
 from __future__ import annotations
@@ -29,7 +30,12 @@ Telegram run ({label}, tier: {tier}). The user is waiting on their phone; latenc
   don't depend on each other.
 - Several changes to one file = one Edit pass or one short script, not ten Edits.
 - For /morning and /evening, start with `python3 .claude/tools/briefing_context.py`
-  instead of reading the orientation files one by one."""
+  instead of reading the orientation files one by one.
+- Work this run cannot finish well (a long library sweep, reading that needs more
+  than one turn, anything you would hand "to the desk"): make it a task whose `Next:`
+  starts with "At the desk:" and says exactly what done looks like. The 03:00 run's
+  desk pass does those overnight (/nightly-review §Desk handoffs); tell the user that,
+  not that the user has to remember it."""
 
 FAST_RULES = """\
 Fast-tier rule: you handle facts and mechanics; interpretation is not yours to write.
@@ -64,7 +70,8 @@ def main() -> int:
     if mode == "tier":
         print(tier)
     elif mode == "trailers":
-        print(f"Run-Model: {label}\nRun-Tier: {tier}")
+        bot = os.environ.get("RAVENSNEST_BOT", "").strip()
+        print(f"Run-Model: {label}\nRun-Tier: {tier}" + (f"\nRun-Bot: {bot}" if bot else ""))
     elif os.environ.get("RAVENSNEST_NIGHTLY") or os.environ.get("RAVENSNEST_GIT_RESOLVER"):
         pass  # unattended runs: nobody is waiting, and their prompt carries its own rules
     else:

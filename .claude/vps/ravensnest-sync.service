@@ -4,6 +4,7 @@
 Description=Sync ravensnest repo with GitHub
 After=network-online.target
 Wants=network-online.target
+OnFailure=ravensnest-alert@%n.service
 
 [Service]
 Type=oneshot

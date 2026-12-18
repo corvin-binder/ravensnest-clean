@@ -1,13 +1,12 @@
 ---
 name: refactor
-description: "Collaborative harness review — work through _prompts/_harness_feedback.md together and rewrite the repo's own prompts, structure, and skills. Use for '/refactor' or when the user wants to review harness feedback."
+disable-model-invocation: true
+description: Collaborative review of `_prompts/_harness_feedback.md` that rewrites the repo's prompts, structure and skills.
 model: fable
 effort: high
 ---
 
-A dedicated session for reviewing and reshaping the library's own harness — CLAUDE.md, SKILL.md files, context.md, napkin.md, and the prompts under `_prompts/`. This is the companion to the standing invitation in `_prompts/_harness_feedback.md`: observations get logged during routine work, and get acted on here.
-
-This work benefits from actually reading the current state, not relying on assumption.
+A dedicated session for reviewing and reshaping the library's own harness — CLAUDE.md, SKILL.md files, context_repo_structure.md, napkin.md, and the prompts under `_prompts/`. This is the companion to the standing invitation in `_prompts/_harness_feedback.md`: observations get logged during routine work, and get acted on here.
 
 ## How to run
 
@@ -20,14 +19,15 @@ This work benefits from actually reading the current state, not relying on assum
 
 ## Design principles to refer back to
 
-The newest dated folder in `content/system_design/` is the standing frame; `/elevate` writes a fresh one when a new model lands, as a delta from the one before, so the earlier frames still apply where the newest does not overrule them. Where frames exist for more than one harness, use the one matching the harness under review.
+The newest dated folder in `content/system_design/` is the standing frame; `/elevate` writes a fresh one when a new model lands, as a delta from the one before, so the earlier frames still apply where the newest does not overrule them. Where frames exist for more than one harness, use the one matching the harness under review; a repo review filed under the newest frame carries the numbers to compare against.
 
 File layout:
 
-- `01_model_character.md` — who the model is
-- `02_prompting_delta.md` — how to write for it, what to remove
-- `03_failure_modes.md` — what goes wrong and how to spot it
-- `04_operational_settings.md` — tactical layer (effort, cost, classifiers)
+- `01_model_character_<date>.md` — who the model is
+- `02_prompting_delta_<date>.md` — how to write for it, what to remove
+- `03_failure_modes_<date>.md` — what goes wrong and how to spot it
+- `04_operational_settings_<date>.md` — tactical layer (effort, cost, classifiers)
+- `05_<harness>_<date>.md` — notes for a second harness (Codex), where a frame has them
 
 The earlier `content/system_design/2026-04-23/03_structure_principles_2026-04-23.md` remains useful historical context for organization.
 

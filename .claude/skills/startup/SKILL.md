@@ -1,6 +1,6 @@
 ---
 name: startup
-description: Quick mechanical sync — pull Google Tasks, check recurring tasks, glance at today's calendar, curate napkin.
+description: "Quick mechanical sync: Google Tasks, recurring tasks, today's calendar, napkin."
 ---
 
 # Startup

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Onboard"
+  short_description: "First-run walkthrough: private repo, basics, optional persona and steward, integrations, first fill"
+  default_prompt: "Use $onboard to walk me through setting up this library, one step at a time."

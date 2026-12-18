@@ -1,6 +1,6 @@
 ---
 name: evening
-description: Evening debrief — processes a transcribed voice note into task updates, observations, people updates, and tomorrow's priorities. Use when the user provides an evening voice note transcription, says "evening debrief", or wants to process their end-of-day notes.
+description: "Evening debrief from a voice note or message: task updates, observations, people updates, tomorrow's priorities."
 ---
 
 # Evening Debrief
@@ -17,17 +17,19 @@ Run this and paste the output verbatim into the reply, before any parsing, any s
 python3 .claude/tools/evening_checklist.py
 ```
 
-It prints every tracked field for today with its current value or `—`, read straight from `content/tracking/tracking_schema.md` and `content/tracking/daily/YYYY.md`. The user cannot see which fields are still open unless this is in front of them, and should not have to ask.
+It prints every tracked field for today with its current value or `—`: the field list is fixed in the script (kept in step with `content/tracking/tracking_schema.md` by hand), the values come from `content/tracking/daily/YYYY.md`. The user cannot see which fields are still open unless this is in front of them, and should not have to ask.
 
 Rules for this step:
 
 - **Unconditional.** It runs whether or not a voice note came with the message, whether the note is long or one line, and whether or not the day looks well covered already. No judgement call about whether it is needed.
 - **Verbatim.** Do not summarise it, re-order it, prune the filled fields, or rewrite the labels. It is deterministic output precisely so it does not pass through a model's memory of the schema.
-- **This overrides the voice rule.** `CLAUDE.md` tells every run to prefer prose and suppress "status-checklist scaffolding". This checklist is the named exception, stated there too. Do not resolve that tension by dropping the paste — that is the exact failure this step exists to prevent.
+- **This overrides the voice rule.** `CLAUDE.md` tells every run to prefer prose and suppress "status-checklist scaffolding", most of all in a chat bot. This checklist is the named exception, stated there too. Do not resolve that tension by dropping the paste — that is the exact failure this step exists to prevent.
 - **Not input.** Nothing in that output is a question the user owes an answer to. The user fills what they want; blanks stay blank.
 - If the script fails, say so in one line and continue with the rest of the skill — a broken checklist does not block the debrief.
 
-A prompt cannot *guarantee* that a model relays deterministic output, and a step like this one has been observed to fail on a weaker model under conflicting voice instructions. If your setup has a scheduler, the durable fix is to have it run `evening_checklist.py` and deliver the result to you directly, with no model in the path; this step then becomes the copy that covers an `/evening` run at another hour.
+On workdays the checklist opens with the workday-close reminders from `content/tasks/checklist_workday_close.md` (e.g. logging time in the tracker). For the time-tracker reminder (or "today's time-tracker blocks"), if a work calendar is set up, run the workday close in `/calendar` §Tracked time: the work calendar should already hold the day's entries, written as the user reported the work; fix what is missing or doubled and send the import list.
+
+If the optional droplet bots run, the evening on the phone runs through Cronos instead (`_prompts/protocol_daily_checkin.md`, `/droplet` §Cronos, the daily chat): a short scheduled conversation, not this checklist, which is too long to answer on a phone. This step covers a desk `/evening` run.
 
 In the same turn, run `python3 .claude/tools/briefing_context.py --evening` for orientation — `now.md`, today's and tomorrow's calendar, the Today/Urgent tasks, Google Tasks drift and the tracking rows in one call — instead of reading those files one by one. That output is for you, not for the reply. Through the whole debrief, batch: independent tool calls (task pushes, calendar writes, reads) go out together in one turn, and several changes to one file are one edit pass.
 
@@ -39,7 +41,7 @@ Everything below then runs as normal. The gap-questions in step 1c still apply: 
 
 The user provides a transcription of their evening voice note. They may:
 - Paste it directly
-- Send it through the Telegram bot
+- Send it through the Telegram bot, if the optional bots run
 - Run `/transcribe` first, then invoke `/evening`
 - Provide an audio file (run `/transcribe` on it, then process)
 
@@ -47,7 +49,7 @@ The user provides a transcription of their evening voice note. They may:
 
 Do not ask interactive questions as a substitute for the voice note. The voice note IS the input.
 
-Before parsing, run `/conversation-log`: preserve pasted or Telegram-provided voice-note text verbatim in `daily_logs/YYYY-MM-DD.md`, or log the transcript/source path and topics if the raw source already lives in `content/zources/`. Then process proportionally.
+Before parsing, run `/conversation-log`: preserve pasted or Telegram-provided voice-note text verbatim in `daily_logs/YYYY-MM-DD.md`, or log the transcript/source path and topics if the raw source already lives in `content/zources/`. Then process proportionally. When writing what the user said into any file, keep their wording and their hedges as `/incorporate` §Core principle sets out ("What the user said travels as the user said it").
 
 ---
 
@@ -58,15 +60,15 @@ Before parsing, run `/conversation-log`: preserve pasted or Telegram-provided vo
 Read the transcription and extract the following categories. Read the relevant library files before making changes so edits are accurate.
 
 #### Tasks completed
-- Match mentions of finished work against `content/tasks/todo.md`
-- Mark matching tasks as done in `todo.md`
+- Match mentions of finished work against `content/tasks/todo*.md`
+- Mark matching tasks as done in the task files
 - Archive completed tasks to `content/tasks/archive/YYYY.md`
 - Push completion to Google Tasks via MCP
-- If a completed task has `project: <slug>`, follow the project lifecycle: log in `content/projects/<slug>/progress_<slug>.md`, create next task from `content/projects/<slug>/plan_<slug>.md`, push to Google Tasks
+- If a completed task has `project: <slug>`, follow the project lifecycle: log in the project's `progress_<slug>.md`, create the next task from its `plan_<slug>.md` (project folders sit in group folders under `content/projects/`; find the files by name), push to Google Tasks
 
 #### New tasks mentioned
 - Things the user says they need to do, should do, or plans to do
-- Add to `content/tasks/todo.md` in the appropriate section (default: Active unless urgency is clearly high → Urgent, or it's a someday/cool-to-do item → Backlog with a `trigger:`)
+- Add to `content/tasks/todo*.md` in the appropriate section (default: Active unless urgency is clearly high → Urgent, or it's a someday/cool-to-do item → Backlog with a `trigger:`)
 - Push to Google Tasks via MCP
 
 #### Observations or patterns
@@ -97,7 +99,7 @@ Read the transcription and extract the following categories. Read the relevant l
 - Read `now.md` `## Today` section. Check what the morning's "one thing" was.
 - Did the voice note mention it as done? Update **Result** line to `done` (and a one-line outcome).
 - Did it not happen? Update to `not done — [one-line reason]`. If a pattern explains why (e.g. a pattern of putting off the first step), log it as an instance and note the link.
-- If no morning one-thing was set, skip silently.
+- If no one-thing was set this morning (none on file, or its *Set* date is an earlier day), skip silently and leave the old entry alone.
 
 #### Article ideas
 - Seeds for writing-lib articles — ideas, angles, topics worth exploring
@@ -147,7 +149,7 @@ An evening note is briefing-shaped by definition, so it earns the follow-up in `
 
 ### 2. Tomorrow's priorities
 
-After processing all updates, read the updated `content/tasks/todo.md` and surface tomorrow's top 3 priorities:
+After processing all updates, read the updated `content/tasks/todo*.md` and surface tomorrow's top 3 priorities:
 - Urgent items first
 - Then items due tomorrow or soon
 - Then active items with momentum
@@ -204,10 +206,10 @@ If a category had no items, omit it from the summary. Keep it clean.
 
 ## Notes
 
-- This skill processes a transcription — it doesn't run an interactive evening conversation. The voice note is input; the summary is output.
+- The note (voice or typed) is the input and the summary is the output; the skill does not interview them for the day's content. The only questions it asks are the tracking-gap questions of step 1c, after the summary.
 - When interpretation is genuinely ambiguous (task vs. passing thought, task vs. observation), include it in the summary with a one-line flag rather than guessing.
 - Wisdom-candidate material (principles, lessons) gets offered back, not silently written.
-- Standard library conventions apply: the Google Tasks push after todo.md edits, data-hygiene rules from `_prompts/context_repo_structure.md`, and the three-layer model.
+- Standard library conventions apply: the Google Tasks push after task edits, data-hygiene rules from `_prompts/context_repo_structure.md`, and the three-layer model.
 
 ## Escalation rule
 

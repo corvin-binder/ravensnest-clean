@@ -1,26 +1,28 @@
 # Codex project config — personal-lib (ravensnest root).
-# Codex gets the instructions (CLAUDE.md), the skills and the desk-sync hook; the
-# guard hooks in .claude/settings.json (secrets, dangerous commands, neighbour git,
-# markdown wrap) are Claude-only.
+# Codex gets the instructions (CLAUDE.md), the skills and the hooks in .codex/hooks.json
+# (repo context mirrors, desk sync, the optional remote sync, the neighbour-git guard and the
+# markdown-wrap check); the other guard hooks in .claude/settings.json (secrets, dangerous
+# commands, push policy, kill guard) and its session-start, run-tier, receipt and work-log
+# hooks are Claude-only.
 #
 # Instructions: the fallback lets Codex read CLAUDE.md along the root -> cwd
 #   chain at session start. A session launched at the repo root does not later
 #   auto-load nested CLAUDE.md files; workflows must read relevant ones.
 # Skills: .agents/skills is a symlink -> .claude/skills.
-# .codex/skills is kept as a legacy/local mirror, but Codex's documented
+# .codex/skills is a legacy symlink to the same directory; Codex's documented
 # repo-skill discovery scans .agents/skills.
 #
-# Can also be set globally in ~/.codex/config.toml; repeated here so the repo
-# is self-contained if cloned or moved.
-project_doc_fallback_filenames = ["CLAUDE.md"]
-project_doc_max_bytes = 65536
-
 # MCP: Codex loads servers only from ~/.codex/config.toml, so the blocks below are a
 #   mirror, not a live config. Register the Google server on a new machine with
 #     codex mcp add workspace-mcp -- sh "$PWD/.claude/tools/launch_workspace_mcp.sh"
-#   (SETUP.md). The launcher is what keeps the OAuth secrets out of the global file.
-#   Without it Codex has no Google tools and Tasks/Calendar go through
+#   (SETUP.md, Google OAuth). The launcher is what keeps the OAuth secrets out of the global
+#   file. Without it Codex has no Google tools and Tasks/Calendar go through
 #   .claude/tools/google_workspace.py, which reads and writes both without MCP.
+#
+# Set globally too (~/.codex/config.toml); repeated here so the repo is
+# self-contained if cloned or moved.
+project_doc_fallback_filenames = ["CLAUDE.md"]
+project_doc_max_bytes = 65536
 
 [mcp_servers.workspace-mcp]
 command = "sh"

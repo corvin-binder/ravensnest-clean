@@ -1,17 +1,17 @@
 ---
 name: local-conversation
-description: Launch a local chat window for interview practice, role-play, or focused discussion, with selected library context, model choice, and transcript ingestion afterward. Use for popup chats or conversation separate from repository work.
+description: Launch a local chat window for interview practice, role-play or focused discussion, then ingest the transcript.
 ---
 
 # Local conversation
 
-The main agent selects context and handles ingestion. The chat model conducts the conversation. The interface runs locally; inference uses the selected cloud provider. On the phone, the chat bot is the same idea without a main agent in the loop: skill modes, `/search` for library context, `/ingest` to file (see `/droplet`, Second bot).
+The main agent selects context and handles ingestion. The chat model conducts the conversation. The interface runs locally; inference uses the selected cloud provider. On the phone, the same conversations run in the Brutus chat: a message starting with a skill command (`/world_model_test`, `/therapy`, …) makes that run hold the conversation with full repo access and file as it goes, or at the end under `/talk` (see `/droplet` §Brutus).
 
 ## Prepare and launch
 
 Read [references/operation_local_conversation.md](references/operation_local_conversation.md) for the packet schema, provider setup, and recovery commands. Run `python3 .claude/tools/local_conversation.py doctor` to check available subscriptions. Prefer a working subscription; OpenRouter is the paid fallback. Never silently change providers after sending conversation data.
 
-Choose a model for the actual task: Sonnet or an available smaller Codex model at low/medium effort for interview drills and narrow role-play; Astra at high effort for difficult reasoning or nuanced exploration. Honor a specifically requested model. Before launching, send the packet's first turn through `complete()` once (see the operation reference) — a model that declines the packet fails in seconds there instead of in front of the user. Fable 5.1 has declined interview role-play packets on the first turn; if it does, say so and relaunch on Opus or Sonnet rather than rewording the packet. Check the installed model catalog or current provider documentation for exact IDs. A persona such as “Faithful” belongs in instructions; do not invent a model ID from its name. Explain the choice in one sentence.
+Choose a model for the actual task: Sonnet or an available smaller Codex model at low/medium effort for interview drills and narrow role-play; Astra at high effort for difficult reasoning or nuanced exploration. Honor a specifically requested model. Before launching, send the packet's first turn through `complete()` once (see the operation reference) — a model that declines the packet fails in seconds there instead of in front of the user. A model's safeguards can decline a role-play packet on the first turn (Fable 5.1 did on interview role-play); if the pre-flight is declined, say so and relaunch on Opus or Sonnet rather than rewording the packet. Check the installed model catalog or current provider documentation for exact IDs. Explain the choice in one sentence.
 
 Read the applicable root-to-target `CLAUDE.md` and `_index.md` files before selecting context. For career practice include the relevant role, interview format, application evidence, and requested feedback style. Collect only material needed for this conversation. Preserve uncertainties and distinguish user facts from unratified agent readings. Do not include credentials or unrelated personal records.
 
@@ -23,7 +23,7 @@ python3 .claude/tools/local_conversation.py start --packet .local_conversations/
 
 Run the start command unpiped and in the background with its output redirected to a file (`nohup … > log 2>&1 &`), then read the log for the `opened` URL; piping it through `head` or similar withholds the URL, and restarting the server to recover it strands the window that already opened. The launcher opens a Chrome app window when available, or the default browser. Request runtime sandbox escalation if GUI/network/listener access requires it. Keep the launch command attached to the main agent; poll the running process with waits of at most 60 seconds. Do not end your turn while a chat you launched is still in progress unless the user asks you to detach. If the user reports a stalled or failed reply, read the session JSON's `errors` list first — it holds the provider's own reason for every failed turn. This continuation is what makes ingestion automatic.
 
-The chat has no library browsing tool in this version. If essential context is missing, it asks the user; the user can end the conversation and have the main agent collect more. Do not give the chat model repository write access.
+The chat has no library browsing tool. If essential context is missing, it asks the user; the user can end the conversation and have the main agent collect more. Do not give the chat model repository write access.
 
 ## On completion
 

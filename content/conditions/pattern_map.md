@@ -1,8 +1,9 @@
 ---
 title: Pattern Map
+purpose: "Documented condition-state relationships, each written as when X and Y then Z tends to arise, refined as evidence comes in."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [conditions, patterns, causal-model]
+tags: [psychology]
 ---
 
 # Pattern Map

@@ -1,0 +1,29 @@
+{
+  "description": "Projects whose library folder is synced both ways with the folder holding their code clones (repos in <target>/repositories/), for agent sessions that start there. Read by .claude/tools/mirror_repo_context.py (SessionStart and Stop hooks) and .claude/tools/precheck_push.py (the pre-push hook it installs in each clone). `inline` sections are copied into the generated <target>/CLAUDE.md; `map` and `notes` name the repo map and the code-session notes file it points sessions at. `local_only` lists top-level folders of the target that live only there (never mirrored); an inline item with `root: target` is read from the code folder. `push_policy` is the hard backstop behind the push instructions: per GitHub repo or owner (`ask_owners`), whether a push or PR prompts (`ask`) or is blocked (`deny`); `allow` and `default: allow` leave it to settings, which allow git push. Enforced by .claude/hooks/repo_push_policy.py. `precheck` turns off either branch rule of the pre-push check (both on by default). Empty until you add a project; `example_mirror` shows the shape and is never read.",
+  "mirrors": [],
+  "example_mirror": {
+    "project": "client_work",
+    "source": "content/projects/client_work",
+    "target": "repos/client_work",
+    "map": "repositories/<your-workspace-repo>/map_repos_client_work.md",
+    "notes": "repositories/<your-workspace-repo>/notes_repos_client_work.md",
+    "local_only": [],
+    "inline": [
+      {
+        "file": "guide_workspace_client_work.md",
+        "section": "How this workspace is laid out"
+      }
+    ],
+    "push_policy": {
+      "allow": ["<you>/<your-fork>"],
+      "ask": [],
+      "deny": [],
+      "ask_owners": ["<client-org>"],
+      "default": "allow"
+    },
+    "precheck": {
+      "require_default_merged": true,
+      "block_open_pr_pushes": true
+    }
+  }
+}

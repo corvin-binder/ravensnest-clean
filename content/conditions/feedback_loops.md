@@ -1,8 +1,9 @@
 ---
 title: Feedback Loops
+purpose: "Positive and negative feedback loops observed in the user's energy, social life, routines and habits, each refined as new instances are observed."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [conditions, feedback-loops, causal-model]
+tags: [psychology]
 ---
 
 # Feedback Loops

@@ -1,7 +1,7 @@
 ---
 title: Applications Index
-created: 2026-08-20
-last_updated: 2026-09-16
+created: YYYY-MM-DD
+last_updated: YYYY-MM-DD
 ---
 
 # content/career/applications/

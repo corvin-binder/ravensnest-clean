@@ -1,8 +1,9 @@
 ---
 title: Relational History
+purpose: "The user's relational history: family of origin, social development, partners and their current social architecture."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [history, relational]
+tags: [biography, relationships]
 ---
 
 # Relational History

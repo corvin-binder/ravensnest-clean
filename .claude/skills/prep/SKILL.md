@@ -1,6 +1,6 @@
 ---
 name: prep
-description: "Prep for a high-stakes situation — investor call, hard conversation, pitch, talk, hire, negotiation. Use for '/prep [situation]' or 'prep me for X'. Produces stakes, counter-positions, your usual failure modes, a first-60-seconds plan, and what to ask."
+description: "Brief for a high-stakes situation (pitch, hard conversation, negotiation): stakes, failure modes, opening, questions."
 argument-hint: "[situation — e.g. 'investor call', 'hard conversation with a cofounder', 'conference talk']"
 effort: high
 ---
@@ -18,7 +18,7 @@ If the user wants stress-testing, use the direct challenge style from `/cmv`.
 
 ## Input gathering
 
-Ask, briefly, only the items not inferable from `$ARGUMENTS`:
+Ask, briefly, only the items not inferable from what the user gave with the command:
 
 1. **Situation type** — investor pitch / hard conversation / sales call / hire / negotiation / talk or workshop / other
 2. **Who** — name(s) of people involved (so person files can be loaded)
@@ -35,10 +35,10 @@ Don't ask everything — infer what you can.
 - `content/identity/values_and_goals.md` — to surface non-negotiables that might collide
 - `content/identity/psychology.md` — communication style, default roles and tendencies in conversation
 - `content/wisdom/principles.md` and `content/wisdom/perspectives.md` — relevant rules / frames
-- `content/positions/` — recorded views on any topic likely to come up, so what the user says matches what they hold; flag a planned line that drifts from the record
+- `content/positions/` (start with `python3 .claude/tools/library_find.py topic <subject>`) — the user's recorded views on any topic likely to come up (an interview question on their field, a pitch touching a stance they hold), so what the user says matches what they hold; flag a planned line that drifts from the record
 - `content/wisdom/reminders/` — situational reminders matching the situation type
 - `now.md` — current focus, energy, mode
-- Relevant project file in `content/projects/` if the situation is project-scoped (e.g., investor pitch → company-lib material; speaking → `content/projects/<slug>/`)
+- Relevant project file in `content/projects/` if the situation is project-scoped (e.g., investor pitch → company-lib material; a talk → `content/projects/<slug>/`)
 - Recent debriefs in `content/wisdom/observations/` mentioning the same person or situation type
 
 ## Output: the prep brief
@@ -88,7 +88,7 @@ Read `content/identity/blind_spots.md` at runtime and pull the patterns whose de
 
 ## Cross-system
 
-- Set `prep: done — YYYY-MM-DD` on the situation's task in `content/tasks/todo.md` (and push it)
+- Set `prep: done — YYYY-MM-DD` on the situation's task in `content/tasks/todo*.md` (and push it)
 - After the situation, prompt `/debrief` so the result feeds back (and if a pattern fired, `/pattern`)
 - If the prep surfaces a values conflict, suggest `/decide` instead
 

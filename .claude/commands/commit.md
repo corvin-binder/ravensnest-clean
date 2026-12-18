@@ -1,7 +1,6 @@
 ---
 description: Commit staged changes with a conventional commit message
 allowed-tools: Bash(git add:*), Bash(git commit:*), Bash(git status:*), Bash(git diff:*)
-model: haiku
 ---
 
 <git_status>

@@ -1,7 +1,7 @@
 # Communication, Status, and Social Craft
 ## A collection of practical frameworks, subcultural knowledge, and ways of seeing interaction
 
-> **Briefing for `/social-coach`** (saved 2026-10-06, moved from `content/zources/`). The skill uses this collection as its lens library for three jobs: answering general questions about social craft, analyzing transcripts of social interactions, and giving feedback with concrete suggestions for improvement. Entries are cited by section and number (e.g. §2.5 = conversational epistemics and deontics). The text below is the original, unedited.
+> **Briefing for `/social-coach`**. The skill uses this collection as its lens library for three jobs: answering general questions about social craft, analyzing transcripts of social interactions, and giving feedback with concrete suggestions for improvement. Entries are cited by section and number (e.g. §2.5 = conversational epistemics and deontics). The text below is the original, unedited.
 
 ## Preface
 
@@ -93,7 +93,7 @@ Some entries come from substantial research traditions; others are interpretive 
 
 **You are continually doing things that raise or lower your own position and other people’s.**
 
-Johnstone makes status observable in tiny choices: stillness, hesitation, eye contact, movement, timing, and how someone responds to another person’s offer. The status someone plays can differ from their formal position. Their exercises let performers change these variables and discover how the entire interaction changes around them. [*Impro*, original text](https://users.iit.demokritos.gr/~k.palaiologos/thymeli/pdf_files/Johnstone%2C%20Keith%20%281981%29%2C%20Impro_%20Improvisation%20and%20the%20Theatre%2C%20London_Methuen%20Drama.pdf)
+Johnstone makes status observable in tiny choices: stillness, hesitation, eye contact, movement, timing, and how someone responds to another person’s offer. The status someone plays can differ from their formal position. His exercises let performers change these variables and discover how the entire interaction changes around them. [*Impro*, original text](https://users.iit.demokritos.gr/~k.palaiologos/thymeli/pdf_files/Johnstone%2C%20Keith%20%281981%29%2C%20Impro_%20Improvisation%20and%20the%20Theatre%2C%20London_Methuen%20Drama.pdf)
 
 The actionable shift is from “Am I a confident person?” to “What am I doing in this exchange?” That turns an apparently fixed personal quality into something you can explore.
 
@@ -111,7 +111,7 @@ In a meeting, correcting someone’s numbers can simultaneously challenge their 
 
 **Application:** Make it possible for someone to accept your correction while retaining a viable identity: “That was the right assumption before the renewal data came in. Here’s what changed.” This can give your argument more influence than a publicly devastating rebuttal.
 
-For interviews, Goffman also invites you to ask: *What role am I enacting—supplicant, examinee, specialist, potential colleague? What am I doing that invites the interviewer to sustain that role?* Their theatrical analysis is developed in [*The Presentation of Self in Everyday Life*](https://www.penguinrandomhouse.com/books/61106/the-presentation-of-self-in-everyday-life-by-erving-goffman/).
+For interviews, Goffman also invites you to ask: *What role am I enacting—supplicant, examinee, specialist, potential colleague? What am I doing that invites the interviewer to sustain that role?* His theatrical analysis is developed in [*The Presentation of Self in Everyday Life*](https://www.penguinrandomhouse.com/books/61106/the-presentation-of-self-in-everyday-life-by-erving-goffman/).
 
 **My strongest recommendation for a next author after Johnstone.**
 
@@ -133,7 +133,7 @@ This is especially useful for **meetings and credential-sensitive interviews**, 
 
 **Credibility depends on what this particular social world recognizes as valuable—and who is authorized to recognize it.**
 
-Bourdieu distinguishes resources such as cultural knowledge, credentials, and social connections. Their account of language adds that the force of speech depends partly on the speaker’s socially recognized authority. An institution’s authorized spokesperson can accomplish something with words that an equally articulate outsider cannot. [“The Forms of Capital”](https://www.marxists.org/reference/subject/philosophy/works/fr/bourdieu-forms-capital.htm), [“Authorized Language”](https://www.persee.fr/doc/arss_0335-5322_1975_num_1_5_2488)
+Bourdieu distinguishes resources such as cultural knowledge, credentials, and social connections. His account of language adds that the force of speech depends partly on the speaker’s socially recognized authority. An institution’s authorized spokesperson can accomplish something with words that an equally articulate outsider cannot. [“The Forms of Capital”](https://www.marxists.org/reference/subject/philosophy/works/fr/bourdieu-forms-capital.htm), [“Authorized Language”](https://www.persee.fr/doc/arss_0335-5322_1975_num_1_5_2488)
 
 This explains why impressive credentials can fall flat in a particular circle. The group may reward practical accomplishment, aesthetic discernment, intellectual originality, institutional affiliation, or trusted relationships. These currencies don’t exchange at a universal rate.
 
@@ -268,7 +268,7 @@ The useful application is to have and express actual selection criteria: “We c
 
 I’d examine this alongside Sandler because they can sound similar while having different textures: Klaff emphasizes status and tension; Sandler supplies more process for qualification.
 
-Their sweeping explanatory claims deserve less confidence than the specific moves. Even sales practitioners question how well a method built around their particular deal context transfers elsewhere. [Reddit discussion](https://www.reddit.com/r/sales/comments/1794a3a)
+His sweeping explanatory claims deserve less confidence than the specific moves. Even sales practitioners question how well a method built around his particular deal context transfers elsewhere. [Reddit discussion](https://www.reddit.com/r/sales/comments/1794a3a)
 
 ### 6. **Stand-up comedy and heckler craft: winning the witnesses**
 
@@ -334,7 +334,7 @@ They also make the method of learning more visible. Rehearsal, repetition, feedb
 
 ### 1. **Clown training: remaining compelling when your bid for status fails**
 
-This is more specific than improv or handling hecklers. Philippe Gaulier’s clown pedagogy makes *the flop* central: your attempt fails, the audience sees it, and your relationship with them becomes the material. Their account emphasizes the performer’s pleasure in staying and playing, even after failure. [Gaulier’s description](https://www.ecolephilippegaulier.com/spring-course/)
+This is more specific than improv or handling hecklers. Philippe Gaulier’s clown pedagogy makes *the flop* central: your attempt fails, the audience sees it, and your relationship with them becomes the material. His account emphasizes the performer’s pleasure in staying and playing, even after failure. [Gaulier’s description](https://www.ecolephilippegaulier.com/spring-course/)
 
 **The missing frame: being visibly unsuccessful does not require becoming socially diminished.**
 

@@ -1,9 +1,6 @@
 ---
 name: napkin
-description: >
-  Per-repo scratch layer for operational gotchas that have no better home yet:
-  tool quirks, sandbox traps, environment hazards. Read when a ritual or skill
-  names it; curated on every read by folding entries into their home or deleting them.
+description: Scratch layer for operational gotchas (tool quirks, environment traps) that have no better home yet.
 ---
 
 # Napkin
@@ -26,7 +23,9 @@ Read it when `/morning`, `/startup`, or `/weekly-review` runs, and when a skill 
 - Decisions for the user: those go to `content/_questions_library.md` under the harness section.
 - Anything already stated elsewhere.
 
-## Curation, on every read
+## Curation, at the desk
+
+Curate when the napkin is read at the desk, in `/weekly-review` and in `/elevate`. A Telegram run that reads it for a gotcha leaves it alone: folding an entry means editing a skill, which is desk work.
 
 - Fold or delete any entry older than 60 days: it either belongs in a skill by now or it was not a recurring gotcha. Permanent properties of the environment (a filesystem quirk, an account-level setting) stay.
 - Keep the file under about 30 lines, one line per entry, dated. An entry that needs a paragraph is a skill section, not a napkin line.

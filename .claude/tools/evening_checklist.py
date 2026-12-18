@@ -4,7 +4,7 @@
 Reads the daily-check field list out of ``content/tracking/tracking_schema.md``
 (the tables under ``## The daily check``) and the day's row out of
 ``content/tracking/daily/YYYY.md``, then prints every tracked field with its
-current value or ``—``. Add or remove a field in the schema and the checklist
+current value or ``—`` (still open). Add or remove a field in the schema and the checklist
 follows; nothing here names a field.
 
 The sleep fields are the exception: they belong to the morning that ended the
@@ -13,12 +13,17 @@ night, so ``/morning`` asks them and this checklist only echoes them.
 The point is that the user sees what is left to report without an agent
 composing the list from memory. Deterministic output, standard library only.
 
+On workdays (Mon–Fri) it also prints the workday-close reminders, one per
+``- `` line of ``content/tasks/checklist_workday_close.md`` (absent file: no
+section). They are reminders, not tracked fields, and are never counted open.
+
     python3 .claude/tools/evening_checklist.py            # today
     python3 .claude/tools/evening_checklist.py 2026-09-17 # a given day
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import pathlib
 import re
@@ -27,6 +32,7 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA = REPO / "content" / "tracking" / "tracking_schema.md"
 DAILY_DIR = REPO / "content" / "tracking" / "daily"
+WORKDAY_CLOSE = REPO / "content" / "tasks" / "checklist_workday_close.md"
 
 CODE = re.compile(r"`([a-z0-9_]+)`")
 
@@ -128,18 +134,41 @@ def row_for(date):
     return merged
 
 
+def workday_reminders(date):
+    """Return the workday-close reminder lines for ``date`` (Mon–Fri only)."""
+    if dt.date.fromisoformat(date).weekday() >= 5 or not WORKDAY_CLOSE.exists():
+        return []
+    lines = WORKDAY_CLOSE.read_text(encoding="utf-8").splitlines()
+    return [line.strip()[2:].strip() for line in lines if line.strip().startswith("- ")]
+
+
 def show(value):
     return "" if value is None or value.strip() in {"", "-"} else value.strip()
 
 
 def main():
-    date = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().isoformat()
+    parser = argparse.ArgumentParser(description="Print the evening tracking checklist for one day.")
+    parser.add_argument("date", nargs="?", help="the day, YYYY-MM-DD (default: today)")
+    args = parser.parse_args()
+    if args.date is None:
+        date = dt.date.today().isoformat()
+    else:
+        try:
+            date = dt.date.fromisoformat(args.date).isoformat()
+        except ValueError:
+            parser.error(f"not a date (YYYY-MM-DD): {args.date}")
     if not SCHEMA.exists():
         sys.exit(f"no tracking schema at {SCHEMA}")
     morning, ratings, quantities, flags = load_schema()
     row = row_for(date)
     open_count = 0
     out = [f"Evening check — {date}", ""]
+
+    reminders = workday_reminders(date)
+    if reminders:
+        out.append("Workday close:")
+        out.extend(f"  {r}" for r in reminders)
+        out.append("")
 
     for title, fields in (("Rate 1–5 (skip anything you'd be guessing):", ratings),
                           ("Count or measure:", quantities)):

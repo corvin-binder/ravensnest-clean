@@ -11,6 +11,7 @@ Usage:
     python tools/transcribe.py <audio_file> --speakers-expected 2
     python tools/transcribe.py <audio_file> --keyterms-file terms.txt
     python tools/transcribe.py <audio_file> --prompt "Quarterly planning meeting"
+    python tools/transcribe.py <audio_file> --timestamps      # [h:mm:ss] before each turn
 
 Output files are named transcript_<input_stem>.md and placed in the same directory as
 each input file, or in --output-dir if specified.
@@ -90,12 +91,28 @@ def request(method: str, url: str, body: bytes | None = None, content_type: str 
         raise RuntimeError(f"{method} {url} failed with HTTP {exc.code}: {detail}") from None
 
 
+def file_chunks(file_path: str, size: int = 1 << 20):
+    """Stream the file in 1 MB pieces, so a long recording on a slow uplink doesn't hit the
+    socket write timeout that one large send does."""
+    with open(file_path, "rb") as f:
+        while chunk := f.read(size):
+            yield chunk
+
+
 def upload_file(file_path: str) -> str:
     label = os.path.basename(file_path)
-    print(f"[{label}] Uploading...")
-    with open(file_path, "rb") as f:
-        data = f.read()
-    return request("POST", f"{BASE_URL}/upload", data, "application/octet-stream")["upload_url"]
+    print(f"[{label}] Uploading ({os.path.getsize(file_path) // (1 << 20)} MB)...")
+    req = urllib.request.Request(
+        f"{BASE_URL}/upload", data=file_chunks(file_path), method="POST",
+        headers={"Authorization": ASSEMBLYAI_API_KEY, "Content-Type": "application/octet-stream",
+                 "Transfer-Encoding": "chunked"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300, context=TLS) as resp:
+            return json.loads(resp.read().decode("utf-8"))["upload_url"]
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError(f"upload failed with HTTP {exc.code}: {detail}") from None
 
 
 def start_transcription(audio_url: str, config: dict) -> str:
@@ -118,11 +135,19 @@ def poll_for_result(transcript_id: str, label: str, poll_interval: int = 5) -> d
         time.sleep(poll_interval)
 
 
-def format_transcript(result: dict, speaker_labels: bool) -> str:
+def clock(ms: int) -> str:
+    s = int(ms) // 1000
+    h, rem = divmod(s, 3600)
+    m, sec = divmod(rem, 60)
+    return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
+
+
+def format_transcript(result: dict, speaker_labels: bool, timestamps: bool = False) -> str:
     if speaker_labels and result.get("utterances"):
         lines = []
         for u in result["utterances"]:
-            lines.append(f"**Speaker {u['speaker']}:** {u['text']}")
+            stamp = f"[{clock(u['start'])}] " if timestamps else ""
+            lines.append(f"{stamp}**Speaker {u['speaker']}:** {u['text']}")
         return "\n\n".join(lines)
     return result.get("text", "")
 
@@ -132,7 +157,8 @@ def load_keyterms(file_path: str) -> list:
         return [line.strip() for line in f if line.strip()]
 
 
-def transcribe_file(audio_file_path: str, output_path: str, config: dict, speaker_labels: bool):
+def transcribe_file(audio_file_path: str, output_path: str, config: dict, speaker_labels: bool,
+                    timestamps: bool = False):
     if not os.path.exists(audio_file_path):
         raise FileNotFoundError(f"File not found: {audio_file_path}")
 
@@ -140,7 +166,7 @@ def transcribe_file(audio_file_path: str, output_path: str, config: dict, speake
     audio_url = upload_file(audio_file_path)
     transcript_id = start_transcription(audio_url, config)
     result = poll_for_result(transcript_id, label)
-    text = format_transcript(result, speaker_labels)
+    text = format_transcript(result, speaker_labels, timestamps)
 
     output_dir = os.path.dirname(output_path)
     if output_dir:
@@ -180,6 +206,10 @@ def main():
     parser.add_argument(
         "--prompt", type=str, default=None,
         help="Context prompt for the transcription model (up to 1500 words)",
+    )
+    parser.add_argument(
+        "--timestamps", action="store_true",
+        help="Prefix each speaker turn with its start time ([h:mm:ss])",
     )
     parser.add_argument(
         "--language", type=str, default=None,
@@ -222,7 +252,7 @@ def main():
     if len(pairs) == 1:
         audio, output = pairs[0]
         try:
-            transcribe_file(audio, output, config, speaker_labels)
+            transcribe_file(audio, output, config, speaker_labels, args.timestamps)
         except Exception as e:
             print(f"Error: {e}", file=sys.stderr)
             sys.exit(1)
@@ -231,7 +261,7 @@ def main():
         errors = []
         with ThreadPoolExecutor(max_workers=len(pairs)) as executor:
             futures = {
-                executor.submit(transcribe_file, f, o, config, speaker_labels): f
+                executor.submit(transcribe_file, f, o, config, speaker_labels, args.timestamps): f
                 for f, o in pairs
             }
             for future in as_completed(futures):

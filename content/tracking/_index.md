@@ -2,7 +2,7 @@
 title: Tracking Index
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [tracking, self-measurement]
+tags: [routines, health]
 ---
 
 # Tracking
@@ -19,17 +19,21 @@ Point it at questions your library already asks. Every column in `tracking_schem
 |---|---|
 | `tracking_schema.md` | Canonical field definitions — the 1–5 anchors, the yes/no questions, and why each is tracked. The list to read when answering |
 | `daily/YYYY.md` | The data. Two tables per year — `## Metrics` and `## Flags` — both keyed on date, ascending |
-| `_export/` | Generated CSVs. Gitignored, regenerable, never hand-edited |
+| *_export/* | Generated CSVs. Gitignored, regenerable, never hand-edited |
+| `ledger_checkins.md` | Whether each morning and evening check-in in the daily chat, and each weekly review, was answered, late, or logged incomplete. Written by the bots only; stays empty if you run no bots |
+| `ledger_outreach.md` | One row per message the bots sent unasked: when, which voice, about what, whether the user answered and how it ended. Written by `outreach.py` and the bot only (`_prompts/protocol_outreach.md`) |
+| `screentime_mac.md` | Optional, macOS only: one row per day of app-in-focus time on the Mac (total, first and last activity, largest apps). Written by `.claude/tools/screentime_mac.py` from the Mac's usage database, run by a launch agent; passive, never hand-edited, and not part of the daily tables |
+| `browsing_mac.md` | Optional, macOS only: one row per day of the sites visited most on the Mac, by domain with visit counts (and minutes open where the browser records them). Same script; no URLs, titles or search terms |
 
 ## How data gets in
 
-`/track` is the entry point. It accepts a free-text dump, a voice-note transcript, a bare list of numbers, or a deliberate pass down the checklist, and merges what it finds into that date's row.
+`/track` is the entry point. It accepts a free-text dump, a voice-note transcript, a bare list of numbers, or a deliberate pass down the checklist, and merges what it finds into that date's row. It runs from a desk session or, if you run the bots, from Telegram.
 
 Merge is field-level and idempotent: running it three times a day fills three parts of the same row. The check is split by design — `slp_q` and `slp_h` are asked at the morning check only, the rest in the evening — so partial rows are the normal case rather than a failure.
 
 A briefing that leaves gaps gets a conversational follow-up rather than a silent partial row — a few real questions, answerable in a sentence, that can turn into a longer exchange if there is something worth saying underneath the number.
 
-`/morning` and `/evening` each hand their captured text to `/track` as a side effect, so the table fills without a separate ritual on days when those run.
+If you run the daily Telegram chat (Cronos), it opens a short conversation each morning and evening (`_prompts/protocol_daily_checkin.md`), with a deadline, and fills the row from what you say rather than asking for numbers. `/morning` and `/evening` each hand their captured text to `/track` as a side effect, so the table fills without a separate ritual on days when those run.
 
 ## The rule that keeps this honest
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Close chat"
+  short_description: "File everything a chat holds so the repo carries it and another agent can continue"
+  default_prompt: "Use $close-chat to make sure everything in this chat is documented in the files and write the pickup state for the next agent."

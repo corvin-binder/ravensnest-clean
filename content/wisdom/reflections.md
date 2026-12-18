@@ -1,7 +1,9 @@
 ---
 title: Reflections
+purpose: "Thoughts and fragments that feel true but are not fully articulated yet, kept until they firm up into a principle, perspective or lesson."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [philosophy, values]
 ---
 
 # Reflections

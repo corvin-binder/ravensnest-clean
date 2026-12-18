@@ -1,8 +1,9 @@
 ---
 title: Professional Arc
+purpose: "The user's career path, role by role, with what each taught them and their own definition of success."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [history, professional]
+tags: [biography, work]
 ---
 
 # Professional Arc

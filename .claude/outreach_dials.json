@@ -1,0 +1,31 @@
+{
+  "purpose": "Dials for the outreach messages (.claude/tools/outreach.py reads this; _prompts/protocol_outreach.md says how the bots use it). Change a value when the user asks for more, fewer, earlier or later messages. A key left out falls back to the default in outreach.py, and these values are those defaults.",
+  "max_normal": 4,
+  "max_dense": 6,
+  "earliest": "08:30",
+  "latest": "21:00",
+  "min_gap_minutes": 90,
+  "repeat_days": 3,
+  "dormant_days": 14,
+  "sources": {
+    "standing": true,
+    "candidates": true,
+    "tasks": true,
+    "calendar": true,
+    "trace": true,
+    "screentime": true,
+    "observations": true,
+    "relationships": true,
+    "daily_life": true,
+    "questions": false,
+    "deep_queue": false,
+    "old_topics": false,
+    "news": false
+  },
+  "sources_note": "questions and deep_queue raise open questions and the deep-integration queue; turn them on once those files are curated. old_topics (positions, queued sessions, article ideas, content/_ambitions_register.md) and news (posts from the public feeds in `forums`) come at most one of the two a day, inside the same daily cap.",
+  "forums": [],
+  "senders": [
+    "cronos"
+  ],
+  "senders_note": "Voices whose messages go out in their own chat. A voice not on this list is sent in the Cronos chat with its name in front. Add \"argus\" or \"brutus\" when that bot runs telegram_daily.py and sends its own."
+}

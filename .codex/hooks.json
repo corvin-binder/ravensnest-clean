@@ -1,5 +1,5 @@
 {
-  "description": "Portable Ravensnest protection and optional remote-sync hooks. The desk-sync entries are inert unless RAVENSNEST_DESK_SYNC=1 is set; repo-scoped Codex hooks also need a one-time trust approval in an interactive session, and the event keys are PascalCase.",
+  "description": "Codex-side hooks. Codex has no Claude settings.json, so the Stop hooks are declared here too: the repo context mirrors refresh (.claude/repo_context_mirrors.json; a no-op without that file), the optional remote sync (inert unless RAVENSNEST_REMOTE_SYNC=1) and the desk sync (inert unless RAVENSNEST_DESK_SYNC=1), which commits and pushes at the end of every desk turn and again at session end. Same scripts, same locks, so the two harnesses never race. Repo-scoped hooks need a one-time trust approval in an interactive `codex` session; `codex exec` cannot answer that prompt and hangs until it is given. Event keys are PascalCase.",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -29,9 +29,25 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/tools/mirror_repo_context.py\" --quiet",
+            "timeout": 30
+          },
+          {
+            "type": "command",
             "command": "\"$(git rev-parse --show-toplevel)/.claude/hooks/vps-sync.sh\"",
             "timeout": 60
           },
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/hooks/git_converge.py\" desk-sync --repo \"$(git rev-parse --show-toplevel)\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
           {
             "type": "command",
             "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/hooks/git_converge.py\" desk-sync --repo \"$(git rev-parse --show-toplevel)\"",
@@ -60,17 +76,6 @@
             "type": "command",
             "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/hooks/check_md_wrap.py\"",
             "timeout": 15
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/hooks/git_converge.py\" desk-sync --repo \"$(git rev-parse --show-toplevel)\"",
-            "timeout": 120
           }
         ]
       }

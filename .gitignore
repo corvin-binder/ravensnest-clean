@@ -28,6 +28,7 @@ content/phone_audio/*
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
 
 # Obsidian per-machine UI state
 .obsidian/workspace.json
@@ -55,3 +56,9 @@ icon
 
 # Local hook block logs
 .claude/hooks-logs/
+
+# per-session scratch of the completeness check (.claude/hooks/completeness_check.py)
+/.completeness_check/
+
+# Code clones under a project group stay out of the library (repo context mirrors).
+/repos/*/repositories

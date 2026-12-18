@@ -2,7 +2,7 @@
 title: Identity Evolution Log
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [identity, evolution, longitudinal]
+tags: [psychology]
 ---
 
 # Identity Evolution Log

@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Person briefing — quick prep before interacting with someone. Use when the user says "/brief [name]", "brief me on [person]", "prep me for [person]", or wants context before a meeting or conversation with a specific person.
+description: "Briefing on a person before a meeting or conversation. Use for \"/brief [name]\", \"brief me on\", \"prep me for [person]\"."
 ---
 
 # Brief
@@ -15,7 +15,7 @@ Quick-prep briefing on a person before an interaction. Concise, structured, acti
 
 ### 1. Find the person
 
-Search for files matching the person name. Be fuzzy — "alex" matches alex.md, alex_smith.md, or alexandra.md if that's their file. If the napkin records two people with near-identical names, never fuzzy-match across them.
+Search for files matching the person name. Be fuzzy — "alex" matches alex.md, alex_smith.md or alexandra.md if that's their file. If the napkin or `/transcribe` records two people with near-identical names, never fuzzy-match across them.
 
 Search locations (in order):
 1. `content/people/` — recursively (inner_circle, friends, professional, acquaintances)
@@ -26,7 +26,7 @@ Read all matched files.
 
 ### 2. Check active context
 
-- Read `content/tasks/todo.md` — scan for any tasks mentioning this person (by name, handle, or reference)
+- Read `content/tasks/todo*.md` — scan for any tasks mentioning this person (by name, handle, or reference)
 - Read `now.md` — check for any current-week items involving this person
 
 ### 3. Produce the briefing
@@ -39,7 +39,7 @@ Output a structured briefing with these sections:
 
 **Open loops** — unresolved items, pending asks, things promised (by either side). Pull from the person file's open issues, next_action, and any relevant task items.
 
-**Active tasks** — anything in `content/tasks/todo.md` involving them. List task titles and statuses.
+**Active tasks** — anything in `content/tasks/todo*.md` involving them. List task titles and statuses.
 
 **Relationship dynamics** — how the relationship works, what matters to them, communication style, sensitivities. Pull from the person file's relationship sections. Keep it useful, not encyclopedic.
 

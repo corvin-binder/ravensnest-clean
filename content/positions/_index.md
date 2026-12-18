@@ -6,18 +6,23 @@ last_updated: YYYY-MM-DD
 
 # Positions
 
-Where the user stands on topics out in the world, in their own words: anything they hold a view on that could be wrong. Model checks, `/cmv` debates, chats and voice notes feed it.
+Where you stand on topics out in the world, in your own words: technology, ethics, politics, how to live, anything you hold a view on that could be wrong. Model checks, `/cmv` debates, chats and voice notes feed it.
 
 ## What goes where
 
 - **Here:** their view on a topic: the claims, how sure they are (hedges verbatim), the cruxes, how the view changed, and the challenges it has met. A position can be tentative, contested, or later abandoned; the file keeps that history.
 - **`../identity/stated_values.md`:** the value layer, meaning what they care about and the conclusions they draw for their own life. When a position has a value-level conclusion, it goes there too, in a line or two, pointing back here.
-- **`../wisdom/`:** only what they reflexively endorse. A view reached in one session, or still being tested, belongs here instead.
+- **`../wisdom/`:** only what they reflexively endorse, meaning principles they would state without being argued into them. A view reached in one session, or still being tested, belongs here instead.
 - **`../identity/expertise.md` and the processed transcript:** textbook knowledge that gets checked in a model check. The expertise row carries the level; the transcript is the record of the model. Those are not positions.
 
 ## Files
 
-One file per topic: `position_<topic>.md`. Split a topic when a model check tests part of it on its own; otherwise extend the existing file. `tensions_positions.md` records places where two positions pull against each other; each one becomes a question.
+One file per topic: `position_<topic>.md`. Split a topic when a model check tests part of it on its own; otherwise extend the existing file. List each file here with a one-line summary of what it covers, so a lookup can find the topic without opening every file.
+
+| File | Topic |
+|------|-------|
+| `tensions_positions.md` | Places where two positions pull against each other; each one becomes a question |
+| [`position_<topic>.md`] | [one line: the topic and the sub-questions the file covers] |
 
 ## File shape
 

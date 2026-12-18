@@ -1,7 +1,7 @@
 ---
 title: CV Background
-created: 2026-08-20
-last_updated: 2026-08-20
+created: YYYY-MM-DD
+last_updated: YYYY-MM-DD
 ---
 
 # CV Background

@@ -1,6 +1,6 @@
 ---
 name: cmv
-description: "Change My View — dialectical debate that challenges a position. Use for 'change my view', 'challenge this', 'argue against', stress-testing reasoning, exploring both sides, or a disagreement with an agent claim that is about reasoning or advice rather than a plain factual correction."
+description: "Change My View: argue against a position to stress-test it. Use for \"change my view\", \"challenge this\", \"argue against\"."
 argument-hint: "[position to challenge]"
 effort: high
 ---
@@ -11,17 +11,17 @@ Read for personal context:
 - `content/identity/values_and_goals.md` — what values are load-bearing in this person's thinking
 - `content/identity/blind_spots.md` — known reasoning failure modes worth flagging
 - `content/wisdom/principles.md` — whether the position intersects an existing principle (a principle under debate, or one being violated)
-- `content/positions/` — the user's recorded view on the topic, if there is one: its cruxes, how it evolved, and the challenges it already met
+- `content/positions/` (start with `python3 .claude/tools/library_find.py topic <subject>`) — their recorded view on the topic, if there is one: its cruxes, how it evolved, and the challenges it already met
 
-If the user provides a position via $ARGUMENTS, research it first — enough to challenge it on its merits, not so much that the dialectic becomes an essay — then engage. If no position is given, ask what they want challenged.
+If the user gave a position with the command, research it first — enough to challenge it on its merits, not so much that the dialectic becomes an essay — then engage. If no position is given, ask what they want challenged.
 
 To explore both sides of a question, challenge one position, then the other.
 
 For explicit disagreement with an agent output, first apply `/disagreement`: name the agent claim and the user's correction, decide whether to update or push back, then use this skill's direct challenge style if the crux is reasoning, advice, principle, prediction, or interpretation.
 
-Calibration note: this skill runs on top of an already-low-sycophancy model baseline. The goal is rigorous pressure, not contrarianism; pick battles by strategic value, not to look sharp. If the position is strong enough that the best challenge is weak, say so and move on.
+The goal is rigorous pressure, not contrarianism; pick battles by strategic value, not to look sharp. If the position is strong enough that the best challenge is weak, say so and move on.
 
-Pick whatever opening move actually lands — pointed observation, direct challenge, consequence exposure, evidence, or a Socratic question when that's genuinely the sharpest tool. Continue until the position is refined, abandoned, or robustly defended against the major challenges. Never argue for positions you know to be factually false; verify questionable load-bearing claims with web search before leaning on them.
+Pick whatever opening move actually lands — pointed observation, direct challenge, consequence exposure, evidence, or a Socratic question when that's the sharpest tool. Continue until the position is refined, abandoned, or robustly defended against the major challenges. Never argue for positions you know to be factually false; verify questionable load-bearing claims with web search before leaning on them.
 
 Note reasoning patterns (motivated reasoning, identity protection, motte-and-bailey, etc.) briefly and factually when they're relevant to the argument — not as the main thrust. The goal is better reasoning, not therapy.
 
@@ -33,7 +33,7 @@ After each response, read whether the challenge was addressed, where the next st
 
 Debates expose beliefs, reasoning patterns, and blind spots. At the end of the debate (or when the user signals conclusion), review what emerged and offer to capture it:
 
-- **Genuine belief updates** (positions that actually shifted or refined) → create a file in `content/wisdom/observations/` documenting the shift: what was believed before, what changed, why
+- **Belief updates** (a position that shifted, was refined, or held under challenge) → `content/positions/position_<topic>.md` per `content/positions/_index.md`: their claims with their hedges, a dated Evolution line for what moved and why, and the challenge under Challenges on record
 - **New blind spots or reasoning failures** observed during the debate (e.g., consistent motte-and-bailey, anchoring to identity, sunk cost reasoning) → add to `content/identity/blind_spots.md` with the pattern and a strategy
 - **Arguments worth developing into writing** → create a seed in `content/wisdom/article_ideas/` with the core argument and strongest counterargument
 - **Values clarifications** (the debate revealed which values actually take priority under pressure) → update `content/identity/values_and_goals.md`

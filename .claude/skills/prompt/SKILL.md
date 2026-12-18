@@ -1,13 +1,13 @@
 ---
 name: prompt
-description: Prompt engineering — create optimized LLM prompt templates from task descriptions, transcriptions, or rough ideas. Use when the user wants to create a prompt, engineer a system prompt, turn a task description into a prompt template, or refine an existing prompt.
+description: Engineer an LLM prompt or system prompt from a task description, transcript or rough idea.
 argument-hint: "[task description or transcript]"
 effort: high
 ---
 
 This is a meta-skill: you are creating a prompt for some OTHER LLM system, not for this one. The user will paste your output into a fresh conversation to make that system maximally useful for their objective.
 
-If the user provides a task description or transcript via $ARGUMENTS, begin Phase 1. If not, ask what prompt they want to create.
+If the user gave a task description or transcript with the command, begin Phase 1. If not, ask what prompt they want to create.
 
 ---
 
@@ -47,7 +47,7 @@ When the input is a transcribed audio description of a task:
 - Extract the core intent from spoken rambling
 - Resolve contradictions (spoken descriptions often circle back and revise)
 - Identify implicit requirements the speaker assumed but didn't state
-- Ask about anything that's genuinely ambiguous — don't guess
+- Ask about anything that's ambiguous — don't guess
 
 ---
 

@@ -1,8 +1,9 @@
 ---
 title: Supports Catalog
+purpose: "What reliably supports the user's wellbeing, clarity and focus, with the context in which each works."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [conditions, supports, causal-model]
+tags: [psychology]
 ---
 
 # Supports Catalog

@@ -1,15 +1,17 @@
 ---
 title: Interview drill — career deck
-created:
-last_updated:
+purpose: "The career-wide interview question deck that interview_drill.py reads for /interview-drill; the schedule and answer log live in the companion files."
+created: YYYY-MM-DD
+last_updated: YYYY-MM-DD
 type: spaced-repetition question bank (read by .claude/tools/interview_drill.py)
 scope: every interview, every company
 companions: drill_state_career.json (schedule, written by the tool) · drill_log_career.md (every answer and verdict, append-only)
+tags: [career, learning]
 ---
 
 # Interview drill — career deck
 
-One deck for the whole job search. Each card is a question an interviewer will plausibly ask; you answer it, the grader tells you what was missing and shows a model answer built from your own material, you retry if it was weak, and the card is rescheduled by how you did. Launch with `/interview-drill`.
+One deck for the whole job search. Each card is a question an interviewer will plausibly ask; you answer it, the grader tells you what was missing and shows a model answer built from your own material, you retry if it was weak, and the card is rescheduled by how you did. Launch with `/interview-drill` (no bank argument needed — this is the default deck).
 
 **How the order works (SM-2, the Anki algorithm).** Each session serves cards you failed last time, then due cards ranked by how overdue they are relative to their interval, then new cards by **Priority** (1 first) and file order. A strong answer pushes the card out — 1 day, 3 days, then roughly ×2.5 each time, up to 60 days. A partial answer grows it only ×1.2; a weak one comes back tomorrow and once more later in the same session. When nothing is due, the session drills the soonest-due cards early.
 
@@ -21,12 +23,16 @@ One deck for the whole job search. Each card is a question an interviewer will p
 
 Replace this with who you are and what you are interviewing for: background in three lines, the kind of roles, the live loop and what that company rewards, and your known delivery defects.
 
+**Grade on components, not wording.** Prepare components, not scripts: polished, memorised-sounding answers are a failure mode too. Don't reward polish; reward the components being present.
+
 Delivery defects to flag every time they show, even when the content is right:
 - **Category instead of instance**: a skill named with no moment, no role, no number.
 - **"We" where it should be "I"**, and no sentence that says what the candidate decided alone.
 - **No number and no result.**
-- **A disclaimer before the answer.**
+- **Deflection or a disclaimer before the answer** ("this might not be the best example, but…").
 - **Too long**: over ~250 words or ~2 minutes spoken for a behavioural answer.
+- **Two-part question, second part lost.**
+- **Arguing with the premise of the question** instead of answering it.
 - **Concession before evidence**: leading with a gap before the evidence that counters it.
 
 Model answers must be built from the candidate's own material, never invented facts. Where the material has a gap, mark it `[fill: ...]`.

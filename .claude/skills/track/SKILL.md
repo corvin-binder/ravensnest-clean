@@ -1,11 +1,11 @@
 ---
 name: track
-description: "Log a day into content/tracking/daily/YYYY.md — the 1–5 metrics and yes/no flags — from a sentence, a voice note, a list of numbers, or a checklist pass, then ask about the gaps worth closing. Use for '/track', 'log my day', 'daily check', or any report on how the day went."
+description: "Log a day into the tracking tables in content/tracking/, then ask about the most relevant gaps. Use for \"/track\", \"log my day\", a day dump."
 ---
 
 # Track
 
-Fills one day's row in `content/tracking/daily/YYYY.md` from whatever the user actually said, then routes the rest of the entry through the normal capture paths. Runs from Claude Code or any connected chat front-end, several times a day, on a full voice note or on four words.
+Fills one day's row in `content/tracking/daily/YYYY.md` from whatever the user actually said, then routes the rest of the entry through the normal capture paths. Runs from Claude Code or any connected chat front-end (the Telegram bots, if set up), several times a day, on a full voice note or on four words.
 
 This is a measurement instrument. Its value depends entirely on the numbers meaning what they say they mean — see **The rule that matters** below before writing anything.
 
@@ -31,7 +31,7 @@ Sleep is asked in the morning and the rest in the evening — `slp_q` and `slp_h
 
 "Mapping" means the entry contains a statement about that dimension and the anchors say which number it is. "Felt pretty good" → `mood: 4`. "Stomach was rough, bloated all evening" → `dig: 2`. That is mapping.
 
-**Ranges and vague answers get a number.** When the user does speak to a dimension but gives a range or only a rough sense, fill it rather than leaving it blank or asking back: a range takes its midpoint ("2, 3" → `2.5`, "6 or 7 hours" → `6.5`), and a verbal-only answer is mapped from the wording to the nearest anchor ("calm was very bad, very reactive" → `calm: 1`, "digestion was fine" → `dig: 3`). Decimals are valid in every numeric column. Note the original wording in `notes` when the call was close. This applies only to what was said; it does not license filling a dimension that wasn't mentioned.
+**Ranges and vague answers get a number.** When the user does speak to a dimension but gives a range or only a rough sense, fill it rather than leaving it blank or asking back: a range takes its midpoint ("2, 3" → `2.5`, "6 or 7 hours" → `6.5`), and a verbal-only answer is mapped from their wording to the nearest anchor ("calm was very bad, very reactive" → `calm: 1`, "digestion was fine" → `dig: 3`, "a bit late but not too much" → `bed_late: 0`). Decimals are valid in every numeric column. Note the original wording in `notes` when the call was close. This applies only to what the user said; it does not license filling a dimension the user didn't mention.
 
 Reading `prod: 4` off a cheerful-sounding message, or filling `calm: 3` because nothing suggested otherwise, is inference. Do not do it. A blank costs one observation; a guessed number correlates with the tone of the prose and does it convincingly, which is worse than having no column at all.
 
@@ -45,7 +45,7 @@ If the user reports something real that has no column, do not invent one. Put it
 
 ### 0. Log the raw text first
 
-Run `/conversation-log` to preserve the entry verbatim in `daily_logs/YYYY-MM-DD.md`, per the repo's daily raw memory rule.
+Run `/conversation-log` to preserve the entry verbatim in `daily_logs/YYYY-MM-DD.md`, per the repo's daily raw memory rule. When writing what the user said into any file, keep their wording and their hedges as `/incorporate` §Core principle sets out ("What the user said travels as they said it").
 
 Skip if `/evening`, `/morning`, or `/ingest` already logged this same text earlier in the turn — check the day's log file for it rather than appending a duplicate.
 
@@ -82,7 +82,7 @@ For each flag, `1` if the entry says it happened, `0` if the entry says it didn'
 
 Then set `src`, which is what makes the blanks readable later:
 
-- `chk` — the user went down the checklist deliberately. Every unmentioned flag is a real no. Write `0`, or leave `-` and let the exporter apply the rule; both read the same. Only use `chk` when they actually worked through the list.
+- `chk` — the user went down the checklist deliberately. Every unmentioned flag is a real no. Write `0`, or leave `-` and let the exporter apply the rule; both read the same. Only use `chk` when the user actually worked through the list.
 - `txt` — filled from free text. Unmentioned flags stay `-`. **Never write `0` for something merely absent from a dump.** "Didn't mention lifting" is not "didn't lift", and conflating them biases every flag correlation toward whatever happens to get mentioned.
 - `mix` — a `txt` row later completed against the checklist. Use it when a second pass covered some but not all of the remaining flags.
 
@@ -101,23 +101,19 @@ Then run the validator and fix anything it reports:
 python3 .claude/tools/tracking_export.py --validate
 ```
 
-The two tables must stay aligned and rectangular: a cell count that does not match the header makes the exporter hard-fail on parse, and a date in `## Metrics` without a twin in `## Flags` is a validation error. Write both rows, count the cells, then validate.
-
-```bash
-# validate, as above
-```
+A cell count that does not match the header makes the exporter hard-fail on parse, and a date in one table without its twin in the other is a validation error.
 
 ### 6. Route everything else
 
 The tracking row is the numeric skeleton. The rest of the entry goes through the normal paths — an entry that mentions a finished task, a person, or a pattern should update those files too, not just the table.
 
-- **Tasks** done or newly mentioned → `content/tasks/todo.md`, then push to Google Tasks via MCP the same turn and update `content/tasks/.sync_state.json`. Project tasks follow the project lifecycle.
+- **Tasks** done or newly mentioned → `content/tasks/todo*.md`, then push to Google Tasks via MCP the same turn and update `content/tasks/.sync_state.json`. Project tasks follow the project lifecycle.
 - **People** → update the person file and `last_contact`, then run `python3 .claude/tools/generate_people_views.py`.
 - **Causal claims** ("X always makes Y worse") → `content/conditions/`, with confidence and `[observed: YYYY-MM-DD]`.
 - **Observations** → `content/wisdom/observations/`.
 - **State or focus shifts** → `now.md`.
 - **Failure pattern instances** → `content/identity/blind_spots.md`, per `/pattern`.
-- **Health and diet detail** — symptoms, test results, reactions → `content/identity/medical.md`. For any experiment you are running, the flag records *that* it happened; `medical.md` records what it did.
+- **Health and diet detail** — symptoms, test results, reactions → `content/identity/medical.md`. For any experiment being run (a food re-test, a caffeine cut), the flag records *that* it happened; `medical.md` records what it did.
 
 Skip anything `/evening` already handled this turn — when both run, `/evening` owns the routing and `/track` owns the table.
 
@@ -141,17 +137,17 @@ The point is keeping the record complete, so ask where the answer is still in re
 **Choosing what to ask.** Rank the blanks:
 
 1. **What the entry nearly answered.** It circled a dimension without landing on a level — "work was a mess today" with no sense of what actually moved. Cheapest to answer, and the answer is still fresh.
-2. **The outcome of something they did report.** A walk outdoors → ask `mood`. A hard conversation → ask `rel`. A late night → ask `slp_q` and `slp_h`, but only at the morning check; in the evening those two are off the list. These pairs are the whole point of the table; a predictor logged without its outcome is a wasted row.
+2. **The outcome of something the user did report.** A walk outdoors → ask `mood`. A hard conversation → ask `rel`. A late night → ask `slp_q` and `slp_h`, but only at the morning check; in the evening those two are off the list. These pairs are the whole point of the table; a predictor logged without its outcome is a wasted row.
 3. **What an open investigation needs.** Whatever the library is currently testing — an experiment, a suspected trigger, whether a habit moves the column it is supposed to. Check `now.md` open loops and `content/conditions/` for what is live right now.
 4. **The starving columns.** A field blank for two weeks is worth more than one blank since yesterday — correlation power is capped by the thinnest column. Check coverage with `--report` when you're unsure which those are.
 
-**When not to ask.** A single-field update, a correction, a terse message, or an entry that reads as busy or hurried. Anything they declined earlier today — a skipped question is an answer, and re-raising it is nagging. Stop the moment they stop answering.
+**When not to ask.** A single-field update, a correction, a terse message, or an entry that reads as busy or hurried. Anything the user declined earlier today — a skipped question is an answer, and re-raising it is nagging. Stop the moment they stop answering.
 
-**Keep it open.** This is a conversation they should be able to stay in, not a form to submit. Take what they give, merge it, and follow up where it's natural. If they answer two of four, take those and let the rest go. If they want to keep going — more fields, a day they skipped, the thing underneath a number — keep going for as long as they do.
+**Keep it open.** This is a conversation the user should be able to stay in, not a form to submit. Take what they give, merge it, and follow up where it's natural. If they answer two of four, take those and let the rest go. If they want to keep going — more fields, a day they skipped, the thing underneath a number — keep going for as long as they do.
 
 Merge each answer as it arrives; run the validator once at the end of the exchange rather than after every turn. A later answer revising an earlier one wins.
 
-**The conversation is not only data entry.** When they elaborate — why productivity collapsed, what actually happened with someone, a pattern they notice while answering — that is substance, and it routes through step 6 like any other capture. Some of the best material in this library comes out of "why was that a 2", and it belongs in `content/conditions/` or `content/wisdom/observations/`, not compressed back into a cell.
+**The conversation is not only data entry.** When the user elaborates — why productivity collapsed, what actually happened with someone, a pattern they notice while answering — that is substance, and it routes through step 6 like any other capture. Some of the best material in this library comes out of "why was that a 2", and it belongs in `content/conditions/` or `content/wisdom/observations/`, not compressed back into a cell.
 
 ---
 

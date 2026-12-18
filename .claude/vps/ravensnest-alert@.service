@@ -1,0 +1,11 @@
+# Started by OnFailure= of the scheduled units: one Telegram message through the main bot with the
+# failed unit's own last lines. At most one per unit in twelve hours, because the sync runs every
+# ten minutes; the nightly script's own message counts for its unit too.
+[Unit]
+Description=ravensnest: tell the user that %i failed
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/bin/python3 /root/projects/ravensnest/.claude/vps/notify_failure.py --unit %i --every 12

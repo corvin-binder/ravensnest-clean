@@ -1,7 +1,9 @@
 ---
 title: Habits
+purpose: "The user's current habits (active, fragile, aspirational) and routine, read in health and routine discussions and check-ins."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [routines]
 ---
 
 # Habits

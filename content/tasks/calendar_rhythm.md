@@ -1,8 +1,9 @@
 ---
 title: Calendar Rhythm
+purpose: "The user's standing habit series and flexible habits for Google Calendar, which /calendar reconciles the calendar against and /morning plans from."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [calendar, habits, rhythm]
+tags: [routines]
 ---
 
 # Calendar Rhythm

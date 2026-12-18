@@ -1,17 +1,17 @@
 ---
 name: write
-description: Long-form article production — transform outlines, drafts, or transcripts into polished prose. Use when the user wants to write an article, produce content from notes, turn a transcript into a finished piece, or generate publication-ready text.
+description: "Long-form article production: turn outlines, drafts or transcripts into finished prose."
 ---
 
 Consult `/writing-style` for universal anti-AI rules and prose craft principles.
 
-Read these dynamic files for context:
+Read for context:
 - `content/wisdom/article_ideas/` — check if this piece has a seed with prior thinking
 - `content/identity/expertise.md` — calibrate voice and depth to what the author actually knows
 
 For register, use the user's supplied draft or writing samples first. If `writing-lib/` exists and contains relevant finished pieces, read 2–3 as additional voice references. If the repository or samples are absent, proceed from the supplied material and `/writing-style`; ask about audience or tone only when needed to write the piece. Do not require a neighboring repository or invent an established authorial voice.
 
-For an article belonging to `writing-lib/`, read its `prompts/style_guide.md` if present. An absent optional style guide does not block ordinary writing.
+An article that belongs to `writing-lib/` is not written here: that system's pipeline has the author narrate the final text and the agent never writes its publishable prose (`writing-lib/CLAUDE.md`), so hand the request to its skills. For other writing connected to it, read its `prompts/style_guide.md` if present. An absent optional style guide does not block ordinary writing.
 
 If the user supplied a topic, outline, draft, or transcript, begin. Otherwise ask what they want to write.
 
@@ -39,7 +39,7 @@ Write section by section in a consistent voice. When working from a transcript, 
 
 ## 4. Self-review
 
-Before presenting, check the draft against `/writing-style`: no AI-slop vocabulary, no formulaic structures (rule of three, listicle disguise), no inflated significance or promotional tone, active voice, varied rhythm, every claim earned rather than asserted.
+Before presenting, check the draft against `/writing-style`: no AI-slop vocabulary, no formulaic structures (rule of three, listicle disguise), no inflated significance or promotional tone, active voice, varied rhythm, every claim earned rather than asserted. For a piece that will be published, ask whether to run the Pangram check once the draft is final (`/writing-style` §Pangram check); never run it unasked.
 
 ## Working from Transcripts
 

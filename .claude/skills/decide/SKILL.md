@@ -1,6 +1,6 @@
 ---
 name: decide
-description: Structured decision-making — multi-criteria analysis, pre-mortem, trade-offs. Use when the user is facing a decision, weighing options, stuck between choices, or says "help me decide", "should I", "I'm torn between".
+description: "Structured decision-making: criteria, trade-offs, pre-mortem. Use for \"help me decide\", \"should I\", \"I'm torn between\"."
 argument-hint: "[decision to make]"
 effort: high
 ---
@@ -13,10 +13,10 @@ Read for grounding:
 - `content/wisdom/principles.md` — rules the user holds themselves to; flag if an option violates one
 - `content/wisdom/perspectives.md` — mental models that may reframe the decision space
 - `now.md` — current state and energy may affect decision capacity
-- `content/tasks/todo.md` — the decision may relate to or create tasks
-- `content/positions/` and the open questions in `content/_questions_library.md` tied to this decision: recorded views are inputs to the options, and a crux question still unanswered is worth a question session (a Learning task, `/world_model_test Q-###` in the chat bot) before committing, unless the decision cannot wait
+- `content/tasks/todo*.md` — the decision may relate to or create tasks
+- `content/positions/` (start with `python3 .claude/tools/library_find.py topic <subject>`) and the open questions in `content/_questions_library.md` tied to this decision: their recorded views are inputs to the options, and a crux question still unanswered is worth a question session (a Learning task, or `/world_model_test Q-###`) before committing, unless the decision cannot wait
 
-If the user presents a decision via $ARGUMENTS, start from the Framing phase. If not, ask what decision they're facing.
+If the user named a decision with the command, start from the Framing phase. If not, ask what decision they're facing.
 
 The phases below are a map. Skip any that aren't live for this decision; spend more time on whichever is actually doing work.
 
@@ -106,11 +106,11 @@ Once decided:
 Decisions produce both outcomes and self-knowledge. When the decision process reaches a conclusion (Phase 7 or when the user decides), offer to capture:
 
 - **The decision itself and its rationale** → create a file in `content/wisdom/observations/` as a decision record: what was decided, why, what was given up, review trigger. Significant life decisions deserve a paper trail.
-- **Action items that follow from the decision** → add to `content/tasks/todo.md` as Active tasks (`source: decide`)
+- **Action items that follow from the decision** → add to `content/tasks/todo*.md` as Active tasks (`source: decide`)
 - **Bias patterns activated during the process** → update `content/identity/blind_spots.md` if a new pattern emerged, or note increased confidence in an existing one
 - **Values insights** (multi-criteria analysis often clarifies what actually matters vs. what sounds good) → update `content/identity/values_and_goals.md` if the hierarchy shifted
 - **Impact on people** (if the decision affects a specific relationship) → update the relevant `content/people/` file
-- **Project implications** → update or create a file in `content/projects/` if the decision spawns a sustained effort
+- **Project implications** → update the project's files, or, if the decision spawns a sustained effort, open a project folder per `content/projects/_index.md` (overview, plan, progress; under `content/projects/zz_planned/<slug>/` until work starts) with its first step as a task
 - **Open loops** from the decision → add to `now.md` open loops section
 - **Principles consulted or reinforced** (a principle from `content/wisdom/principles.md` that proved load-bearing, or a new rule that crystallized through the process) → update or add to `content/wisdom/principles.md`
 - **Perspectives that proved useful** (a mental model that reframed the decision) → add to `content/wisdom/perspectives.md` if not already there

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Subscription-first local chat, durable capture, and main-agent ingestion handoff."""
+"""Subscription-first local chat, durable capture, and main-agent ingestion handoff.
+
+`brutus` opens the same window as the desk seat of Brutus, the optional steward (`steward.py`): its open
+conversation from `_steward/chat/`, one tool-using run per message, and no ingestion handoff. It refuses
+to start when the library keeps no steward (`_steward/prompt_steward.md` is missing)."""
 from __future__ import annotations
 
 import argparse
@@ -373,6 +377,209 @@ class Session:
         self.guard.close()
 
 
+BRUTUS_TIMEOUT = 30 * 60
+NEW_WORDS = ("/new", "new")
+
+
+def steward_module():
+    """`steward.py` imports this module, so it is imported here on first use."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import steward
+    return steward
+
+
+def brutus_command(model, effort, prompt_path, resume=None):
+    st = steward_module()
+    cmd = ["claude", "-p", "--model", model, "--max-turns", "200", "--output-format", "json",
+           "--allowedTools", st.TOOLS, "--system-prompt-file", str(prompt_path)]
+    if effort:
+        cmd += ["--effort", effort]
+    if resume:
+        cmd += ["--resume", resume]
+    return cmd
+
+
+def brutus_call(root, model, effort, prompt, resume=None, timeout=BRUTUS_TIMEOUT):
+    """One Brutus turn at the desk seat, with tools. Returns (text, session_id); raises ValueError."""
+    st = steward_module()
+    path = st.prompt_file(root, "desk")
+    try:
+        proc = subprocess.Popen(brutus_command(model, effort, path, resume), stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=root,
+                                env=st.session_env("desk", model, effort), start_new_session=True)
+        try:
+            out, err = proc.communicate(prompt, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, 15)   # this run's own process group: claude and the tools it started
+            except ProcessLookupError:
+                pass
+            proc.communicate()
+            raise ValueError(f"Brutus did not finish within {timeout // 60} minutes; the run was stopped.") from None
+    except FileNotFoundError:
+        raise ValueError("claude is not installed or not on PATH.") from None
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+    try:
+        data = json.loads(out or "{}")
+    except ValueError:
+        data = {}
+    text = (data.get("result") or "").strip() if isinstance(data.get("result"), str) else ""
+    if proc.returncode or data.get("is_error") or not text:
+        detail = text or data.get("subtype") or err or out
+        raise ValueError(provider_error("claude", proc, str(detail)).replace(" Your message is saved; press retry.",
+                                                                              " Your message is in the chat log."))
+    return text, data.get("session_id") or resume
+
+
+class BrutusSession:
+    """The desk seat of Brutus: the open conversation from `_steward/chat/`, one tool-using run per message.
+
+    The chat log is the record; nothing here is written for ingestion. Which Claude session carries the
+    conversation, and how far into the log it has read, are kept in `.local_conversations/steward/desk.json`
+    so a reopened window picks the same session up."""
+
+    def __init__(self, root, model="fable", effort="high"):
+        if not steward_module().enabled(root):
+            raise ValueError(steward_module().ABSENT)
+        self.root, self.model, self.effort = root, model, effort
+        self.state_path = root / ".local_conversations" / "steward" / "desk.json"
+        self.state_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.guard = (self.state_path.parent / "desk.lock").open("a")
+        try:
+            fcntl.flock(self.guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            self.guard.close()
+            raise ValueError("The Brutus window is already open.") from None
+        try:
+            self.data = json.loads(self.state_path.read_text())
+        except (OSError, ValueError):
+            self.data = {}
+        for key in ("session", "cursor", "conversation"):
+            self.data.setdefault(key, None)
+        self.data.update(id="brutus-desk", status="active")
+        self.lock = threading.RLock()
+        self.busy, self.error, self.notice, self.waiting = False, "", "", None
+        self.done = threading.Event()
+
+    def save(self):
+        atomic_write(self.state_path, json.dumps({k: self.data[k] for k in ("session", "cursor", "conversation")}) + "\n")
+
+    def messages(self):
+        st = steward_module()
+        out = [{"role": "assistant" if e["speaker"] == "Brutus" else "user",
+                "author": "brutus" if e["speaker"] == "Brutus" else "user", "content": e["text"],
+                "label": f"{'BRUTUS' if e['speaker'] == 'Brutus' else 'YOU'} · {e['day']} {e['time']} · {e['seat']}"}
+               for e in st.open_conversation(self.root)["entries"]]
+        if self.waiting:
+            out.append({"role": "user", "author": "user", "content": self.waiting["text"],
+                        "label": f"YOU · {self.waiting['at']:%Y-%m-%d %H:%M} · desk"})
+        return out
+
+    def public(self):
+        with self.lock:
+            return {"id": "brutus-desk", "mode": "brutus", "title": "Brutus", "provider": "claude",
+                    "model": f"{self.model} · {self.effort} · desk seat", "messages": self.messages(),
+                    "status": self.data["status"], "busy": self.busy, "error": self.error,
+                    "notice": self.notice, "awaiting_reply": False, "source": None}
+
+    def send(self, text="", retry=False, author="user"):
+        if retry:
+            raise ValueError("Send the message again; it is already in the chat log.")
+        if not isinstance(text, str) or not text.strip() or len(text) > 30_000:
+            raise ValueError("Enter a message between 1 and 30,000 characters.")
+        if text.strip().lower() in NEW_WORDS:
+            return self.new()
+        with self.lock:
+            if self.busy or self.data["status"] != "active":
+                raise ValueError("Brutus is still working on the last message.")
+            self.busy, self.error = True, ""
+            self.waiting = {"text": text, "at": now()}
+            worker = threading.Thread(target=self.reply, args=(text, self.waiting["at"]), daemon=True)
+        worker.start()
+
+    def reply(self, text, arrived):
+        st = steward_module()
+        try:
+            with self.lock:
+                resume = self.data["session"]
+                if resume and self.data["conversation"] != self.conversation_key():
+                    resume = None   # the conversation was ended elsewhere: a fresh session carries the new one
+                prompt = text
+                if resume:
+                    block, _ = st.unseen(self.root, self.data["cursor"], "desk")
+                    if block:
+                        prompt = block + "\n\n" + text
+            answer, session, failure = None, resume, ""
+            try:
+                answer, session = brutus_call(self.root, self.model, self.effort, prompt, resume)
+            except ValueError as exc:
+                failure = str(exc)
+            with self.lock:
+                st.append(self.root, "user", "desk", text, moment=arrived)
+                if answer:
+                    st.append(self.root, "brutus", "desk", answer)
+                    self.data.update(session=session, cursor=st.count(self.root),
+                                     conversation=self.conversation_key())
+                    self.save()
+                self.error = failure
+        except Exception as exc:   # the window shows it rather than hanging on "working"
+            with self.lock:
+                self.error = f"{type(exc).__name__}: {exc}"
+        finally:
+            with self.lock:
+                self.busy, self.waiting = False, None
+
+    def conversation_key(self):
+        """Which conversation is open: its id and how many conversations precede it (two can share a minute).
+        A key that shifts for another reason only costs a fresh session, whose prompt carries the conversation."""
+        convs = steward_module().conversations(self.root)
+        return [convs[-1]["id"], len(convs)] if convs else None
+
+    def new(self):
+        """End the open conversation (a heavy compaction): the next message starts a fresh session."""
+        st = steward_module()
+        with self.lock:
+            if self.busy:
+                raise ValueError("Wait for Brutus to finish before starting a new conversation.")
+            closed = st.close(self.root, "desk")
+            self.data.update(session=None, cursor=None, conversation=None)
+            self.save()
+            self.error = ""
+            if not closed:
+                self.notice = "Nothing to close: the conversation is already empty."
+                return
+            self.notice = "New conversation. Writing the digest of the last one…"
+        threading.Thread(target=self.write_digest, daemon=True).start()
+
+    def write_digest(self):
+        st = steward_module()
+        try:
+            _, text = st.digest(self.root, latest=True)
+            line = f"Digest {text}" if text.startswith("failed") else "Digest written."
+        except Exception as exc:
+            line = f"Digest failed: {type(exc).__name__}: {exc}"
+        with self.lock:
+            self.notice = line
+
+    def finish(self):
+        with self.lock:
+            if self.busy:
+                raise ValueError("Wait for Brutus's answer before closing the window.")
+            if self.notice.endswith("…"):
+                raise ValueError("Wait for the digest before closing the window.")
+            self.data["status"] = "ended"
+            self.done.set()
+            return None
+
+    def close(self):
+        fcntl.flock(self.guard, fcntl.LOCK_UN)
+        self.guard.close()
+
+
 def make_server(session):
     token = secrets.token_urlsafe(32)
 
@@ -433,6 +640,8 @@ def make_server(session):
                     session.send(retry=True)
                 elif self.path == "/end":
                     session.finish()
+                elif self.path == "/new" and isinstance(session, BrutusSession):
+                    session.new()
                 else:
                     self.respond(404, {"error": "Not found"})
                     return
@@ -463,15 +672,18 @@ def serve(session, no_open=False):
     try:
         if not no_open:
             open_window(url)
-        packet = session.data["packet"]
-        if not session.data["messages"] and packet.get("opening"):
+        packet = session.data.get("packet") or {}
+        if not session.data.get("messages") and packet.get("opening"):
             session.send(packet["opening"], author="main-agent")
         while not session.done.wait(1):
             pass
         # Allow the End response to reach the browser before shutting down.
         threading.Event().wait(1)
-        print(json.dumps({"event": "ended", "session": session.data["id"],
-                          "source": session.data["source"], "next": "ingest"}), flush=True)
+        if isinstance(session, BrutusSession):
+            print(json.dumps({"event": "closed", "session": session.data["id"], "record": "_steward/chat/"}), flush=True)
+        else:
+            print(json.dumps({"event": "ended", "session": session.data["id"],
+                              "source": session.data["source"], "next": "ingest"}), flush=True)
     except KeyboardInterrupt:
         print(json.dumps({"event": "paused", "session": session.data["id"]}), flush=True)
     finally:
@@ -492,6 +704,10 @@ def main():
     resume = sub.add_parser("resume")
     resume.add_argument("--session", required=True)
     resume.add_argument("--no-open", action="store_true")
+    brutus = sub.add_parser("brutus", help="Brutus at the desk: the steward's open conversation, with tools")
+    brutus.add_argument("--model", default="fable")
+    brutus.add_argument("--effort", default="high")
+    brutus.add_argument("--no-open", action="store_true")
     mark = sub.add_parser("mark-ingested")
     mark.add_argument("--session", required=True)
     mark.add_argument("--source", required=True)
@@ -524,7 +740,11 @@ def main():
             finally:
                 session.close()
         else:
-            if args.command == "start":
+            if args.command == "brutus":
+                if not probe("claude")["available"]:
+                    raise ValueError("Claude subscription login not detected. Run doctor.")
+                session = BrutusSession(root, args.model, args.effort)
+            elif args.command == "start":
                 packet = validate_packet(json.loads(args.packet.read_text()))
                 if packet["provider"] in ("codex", "claude") and not probe(packet["provider"])["available"]:
                     raise ValueError("Subscription login not detected. Run doctor; log in or select another provider.")

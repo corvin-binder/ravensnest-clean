@@ -1,6 +1,6 @@
 ---
 name: pattern
-description: "Capture an instance of a known failure pattern firing, or propose a new one. Use for '/pattern', 'I just did the X thing again', or when a debrief reveals a recurring mistake. Appends to the instance log in content/identity/blind_spots.md and refines the entry if warranted."
+description: Log an instance of a known failure pattern firing, or propose a new one, in content/identity/blind_spots.md.
 argument-hint: "[pattern name or 'new']"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[pattern name or 'new']"
 
 Capture-and-file operation. Logs an instance of a known failure pattern, or proposes a new one. Keeps `content/identity/blind_spots.md` a living document instead of a static description.
 
-If the user wants to dwell on the pattern beyond logging, use the therapeutic or direct challenge style as appropriate.
+If the user wants to dwell on the pattern beyond logging, offer `/therapy` or `/cmv`.
 
 ## Trigger
 
@@ -59,7 +59,7 @@ Don't force changes. Offer; user decides.
 
 ### 5. Cross-system flags
 
-- If the instance has an obvious task implication (e.g., a planning gap to fill), offer to add it to `content/tasks/todo.md`
+- If the instance has an obvious task implication (e.g., a planning gap to fill), offer to add it to `content/tasks/todo*.md`
 - If a known support could prevent recurrence, mention it from `content/conditions/supports_catalog.md`
 - If this is the third+ recent instance of any pattern, suggest using `/therapy` or `/decide` to work it deeper
 

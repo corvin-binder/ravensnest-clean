@@ -8,7 +8,7 @@ last_updated: YYYY-MM-DD
 
 Dated weekly synthesis outputs from `/weekly-review`. Each file captures: what patterns emerged this week across domains, what shifted, what's worth watching.
 
-These are append-only archive entries — one per week, not rewritten. They serve as the raw longitudinal record that feeds `cross_domain_patterns.md` and `developmental_arcs.md`.
+These are append-only archive entries — one per week, not rewritten. They serve as the raw longitudinal record that feeds `developmental_arcs.md`.
 
 ## Naming convention
 

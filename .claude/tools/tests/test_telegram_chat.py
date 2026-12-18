@@ -19,7 +19,7 @@ lc = bot_module.lc
 ENV = {"CHAT_TELEGRAM_BOT_TOKEN": "test-token", "CHAT_ALLOWED_USERS": "1", "CHAT_BRIDGE_ENV": "/nonexistent",
        "CHAT_SYNC_SCRIPT": "/nonexistent", "CHAT_ENV": "/nonexistent", "CHAT_MCP_CONFIG": "/nonexistent", "CHAT_NO_BRIDGE_WAIT": "1",
        "ASSEMBLYAI_API_KEY": "test-key", "CHAT_QUIET_HOURS": "00:00-00:00",
-       "CHAT_PUSH_MIN_GAP_MINUTES": "0", "CHAT_UNFILED_REMINDER": "23:59"}
+       "CHAT_PUSH_MIN_GAP_MINUTES": "0", "CHAT_UNFILED_REMINDER": "23:59", "CHAT_CALENDAR_BLOCKS": "on"}
 
 
 class FakeTelegram:
@@ -50,16 +50,16 @@ def make_root(folder):
             (root / spec["prompt"]).write_text("Tester brief.")
     (root / "content").mkdir(exist_ok=True)
     (root / "content/_questions_library.md").write_text(
-        "# Running Questions\n\n## Open\n\n### Q-066 OPEN — Values hierarchy -> `content/identity/values_and_goals.md`\n"
-        "Where does honesty sit?\n\n**A:** _[write here]_\n\n### Q-067 OPEN — Other -> `now.md`\nBody.\n\n"
+        "# Running Questions\n\n## Open\n\n### Q-001 OPEN — Sample question -> `content/identity/values_and_goals.md`\n"
+        "What matters most here?\n\n**A:** _[write here]_\n\n### Q-067 OPEN — Other -> `now.md`\nBody.\n\n"
         "**A:** Partly: it depends.\n\n## Archive\n")
     (root / "content/tasks").mkdir(parents=True, exist_ok=True)
     (root / "content/tasks/todo.md").write_text(
         "# Todo\n\n## Backlog\n\n## Learning\n\nIntro.\n\n"
-        "- **Blood flow model check** *(new — 2026-08-01)*\n  category: personal | source: self | urgency: low\n"
-        "  Next: Run `/world-model-test` on circulation.\n\n"
-        "- **Q-066 values hierarchy model check** *(new — 2026-09-27)*\n  category: personal | source: questions | urgency: medium\n"
-        "  Next: In Brutus: `/world_model_test Q-066`.\n\n---\n\n## Blocked\n")
+        "- **Tide model check** *(new — 2026-01-02)*\n  category: personal | source: self | urgency: low\n"
+        "  Next: Run `/world-model-test` on tides.\n\n"
+        "- **Q-001 sample question model check** *(new — 2026-01-05)*\n  category: personal | source: questions | urgency: medium\n"
+        "  Next: `/world_model_test Q-001`.\n\n---\n\n## Blocked\n")
     return root
 
 
@@ -90,7 +90,8 @@ class ChatBotTests(unittest.TestCase):
             mode = bot_module.load_mode(name)
             self.assertTrue(mode["text"].strip(), name)
             self.assertIn(bot_module.provider_of(mode["model"] or "opus"), ("claude", "codex"), name)
-        self.assertTrue(bot_module.persona().startswith("You are Brutus."))
+        if (bot_module.ROOT / bot_module.PERSONA).exists():
+            self.assertTrue(bot_module.persona().startswith("You are Brutus."))
 
     def test_persona_is_optional(self):
         self.assertIn("Brutus, patient.", bot_module.system_prompt({"mode": None}, self.root))
@@ -252,20 +253,20 @@ class ChatBotTests(unittest.TestCase):
 
     def test_a_closed_chat_can_be_listed_and_ingested_later(self):
         with patch.object(lc, "call_cli", return_value="Noted."):
-            self.bot.job_text(1, "Blood vessels branch everywhere")
+            self.bot.job_text(1, "The moon pulls the water")
             closed = self.active()["id"]
             self.bot.job_command(1, "new", "")
             self.bot.job_text(1, "An open chat")
         open_id = self.active()["id"]
         self.bot.job_command(1, "chats", "")
         self.assertIn("1.", self.tg.sent[-1])
-        self.assertIn("Blood vessels branch everywhere", self.tg.sent[-1])
+        self.assertIn("The moon pulls the water", self.tg.sent[-1])
         with patch.object(bot_module.threading, "Thread") as thread:
-            self.bot.job_command(1, "ingest", "1 the circulation part")
+            self.bot.job_command(1, "ingest", "1 the tides part")
         self.assertEqual(thread.call_args.kwargs["args"][1:], (closed, "opus", "high"))
         self.assertEqual(self.active()["id"], open_id)
         done = self.bot.store.load(closed)
-        self.assertEqual(done["ingest"]["note"], "the circulation part")
+        self.assertEqual(done["ingest"]["note"], "the tides part")
         self.assertTrue((self.root / done["source"]).is_file())
         self.assertEqual(list((self.root / "daily_logs/chats").glob(f"*{closed[-4:]}.md")), [])
 
@@ -290,24 +291,24 @@ class ChatBotTests(unittest.TestCase):
 
     def test_question_session_loads_the_question_and_the_record_and_resolves_on_ingest(self):
         self.assertEqual(bot_module.find_question(self.root, "Q-067")["answer"], "Partly: it depends.")
-        with patch.object(bot_module, "search_library", return_value=("Honesty record", ["now.md"])) as search:
-            self.bot.job_command(1, "world_model_test", "q-66")
-        self.assertIn("Where does honesty sit?", search.call_args.args[2])
+        with patch.object(bot_module, "search_library", return_value=("Sample record", ["now.md"])) as search:
+            self.bot.job_command(1, "world_model_test", "q-1")
+        self.assertIn("What matters most here?", search.call_args.args[2])
         session = self.active()
-        self.assertEqual(session["question"]["id"], "Q-066")
+        self.assertEqual(session["question"]["id"], "Q-001")
         self.assertEqual(session["question"]["answer"], "")
-        self.assertIn("**Q-066** — Values hierarchy\n", self.tg.sent[0])
-        with patch.object(lc, "call_cli", return_value="So you mean honesty first?") as call:
-            self.bot.job_text(1, "Honesty sits above everything")
+        self.assertIn("**Q-001** — Sample question\n", self.tg.sent[0])
+        with patch.object(lc, "call_cli", return_value="So you mean that one first?") as call:
+            self.bot.job_text(1, "That one comes first")
         system = call.call_args.args[3]
-        self.assertIn("## This session: answering Q-066", system)
-        self.assertIn("Where does honesty sit?", system)
-        self.assertEqual(json.loads(call.call_args.args[4])["library_context"][0]["text"], "Honesty record")
+        self.assertIn("## This session: answering Q-001", system)
+        self.assertIn("What matters most here?", system)
+        self.assertEqual(json.loads(call.call_args.args[4])["library_context"][0]["text"], "Sample record")
         with patch.object(bot_module.threading, "Thread") as thread:
             self.bot.job_command(1, "ingest", "")
         sid = thread.call_args.kwargs["args"][1]
         source = (self.root / self.bot.store.load(sid)["source"]).read_text()
-        self.assertIn("Question answered in this chat: **Q-066**", source)
+        self.assertIn("Question answered in this chat: **Q-001**", source)
         seen = {}
 
         def run(cmd, **kwargs):
@@ -316,7 +317,7 @@ class ChatBotTests(unittest.TestCase):
         with patch.object(bot_module.subprocess, "run", side_effect=run), \
                 patch.object(self.bot, "commits_since", return_value=[]):
             self.bot.ingest(1, sid, "opus", "high")
-        self.assertIn("This chat answered Q-066", seen["prompt"])
+        self.assertIn("This chat answered Q-001", seen["prompt"])
         self.assertIn("content/positions/position_<topic>.md", seen["prompt"])
         self.assertIn("tensions_positions.md", seen["prompt"])
 
@@ -330,9 +331,9 @@ class ChatBotTests(unittest.TestCase):
             "## Learning\n\n"
             "- **Old thing model check** *(new — 2026-01-01)*\n  category: personal | source: self | urgency: low\n  Next: later.\n\n"
             f"- **Fresh detour model check** *(new — {today})*\n  category: personal | source: chat | urgency: low\n  Next: `/cmv fresh detour`.\n\n"
-            "- **Tension model check** *(new — 2026-09-27)*\n  category: personal | source: questions | urgency: low\n  Notes: T-001.\n  Next: x.\n\n"
-            "- **Decision model check** *(new — 2026-09-27)*\n  category: personal | source: questions | urgency: medium\n  Next: `/decide the offer`.\n\n"
-            "- **Later model check** *(new — 2026-09-27)*\n  category: personal | source: self | urgency: low | trigger: 2999-01-01\n  Next: x.\n\n"
+            "- **Tension model check** *(new — 2026-01-05)*\n  category: personal | source: questions | urgency: low\n  Notes: T-001.\n  Next: x.\n\n"
+            "- **Decision model check** *(new — 2026-01-05)*\n  category: personal | source: questions | urgency: medium\n  Next: `/decide the offer`.\n\n"
+            "- **Later model check** *(new — 2026-01-05)*\n  category: personal | source: self | urgency: low | trigger: 2999-01-01\n  Next: x.\n\n"
             "- **Pinned model check** *(new — 2026-01-02)*\n  category: personal | source: self | urgency: low | session: /therapy stress\n  Next: x.\n\n## Blocked\n")
         ranked = bot_module.ln.rank(self.root)
         self.assertEqual([t["title"] for t in ranked], ["Decision model check", "Tension model check",
@@ -342,42 +343,42 @@ class ChatBotTests(unittest.TestCase):
 
     def test_next_shows_buttons_and_a_tap_starts_the_session(self):
         self.bot.job_command(1, "next", "")
-        self.assertIn("1. Q-066 values hierarchy model check", self.tg.sent[-1])
+        self.assertIn("1. Q-001 sample question model check", self.tg.sent[-1])
         buttons = self.tg.markup["inline_keyboard"]
         self.assertEqual(len(buttons), 2)
-        topic = [b[0]["callback_data"] for b in buttons if "Blood" in b[0]["text"]][0]
+        topic = [b[0]["callback_data"] for b in buttons if "Tide" in b[0]["text"]][0]
         self.bot.handle_button({"id": "q", "from": {"id": 1}, "message": {"chat": {"id": 1}}, "data": topic})
         job = self.bot.jobs.get_nowait()
-        with patch.object(lc, "call_cli", return_value="Explain circulation as you see it.") as call:
+        with patch.object(lc, "call_cli", return_value="Explain the tides as you see them.") as call:
             self.bot.job_command(*job[1:])
         history = json.loads(call.call_args.args[4])["conversation"]
         self.assertEqual(history[0]["author"], "main-agent")
-        self.assertIn("Blood flow model check", history[0]["content"])
-        self.assertEqual(self.active()["learning_task"], "Blood flow model check")
+        self.assertIn("Tide model check", history[0]["content"])
+        self.assertEqual(self.active()["learning_task"], "Tide model check")
         self.assertEqual(bot_module.said(self.active()), [])
         with patch.object(bot_module, "search_library", return_value=("Record", [])):
             self.bot.job_command(1, "next", "1")
-        self.assertEqual(self.active()["question"]["id"], "Q-066")
+        self.assertEqual(self.active()["question"]["id"], "Q-001")
 
-    def block(self, minutes_from_start=1, length=30, task="Blood flow model check"):
+    def block(self, minutes_from_start=1, length=30, task="Tide model check"):
         start = bot_module.now() - bot_module.dt.timedelta(minutes=minutes_from_start)
         end = start + bot_module.dt.timedelta(minutes=length)
-        return {"id": "ev1", "summary": "Learning: blood flow", "start": {"dateTime": start.isoformat()},
+        return {"id": "ev1", "summary": "Learning: tides", "start": {"dateTime": start.isoformat()},
                 "end": {"dateTime": end.isoformat()},
                 "description": f"Model check.\n\nravensnest: learning/{task} {start.date()}"}
 
     def test_a_calendar_block_opens_its_session_once(self):
         with patch.object(self.bot, "calendar_today", return_value=[self.block()]), \
-                patch.object(lc, "call_cli", return_value="Tell me how blood gets around.") as call:
+                patch.object(lc, "call_cli", return_value="Tell me what moves the tides.") as call:
             self.bot.job_agenda()
             self.bot.job_agenda()
         self.assertEqual(call.call_count, 1)
-        self.assertIn("⏰ Your block “Learning: blood flow” starts now.", "\n".join(self.tg.sent))
-        self.assertEqual(self.tg.sent[-1], "Tell me how blood gets around.")
+        self.assertIn("⏰ Your block “Learning: tides” starts now.", "\n".join(self.tg.sent))
+        self.assertEqual(self.tg.sent[-1], "Tell me what moves the tides.")
         record = next(iter(self.bot.agenda["blocks"].values()))
         self.assertEqual((record["status"], record["session"]), ("started", self.active()["id"]))
 
-    def test_a_block_waits_while_he_is_mid_chat_and_block_starts_it(self):
+    def test_a_block_waits_while_the_user_is_mid_chat_and_block_starts_it(self):
         with patch.object(lc, "call_cli", return_value="Sure."):
             self.bot.job_text(1, "Talking about something else")
         with patch.object(self.bot, "calendar_today", return_value=[self.block()]):
@@ -386,7 +387,7 @@ class ChatBotTests(unittest.TestCase):
         with patch.object(lc, "call_cli", return_value="Opening.") as call:
             self.bot.job_command(1, "block", "")
         self.assertEqual(call.call_count, 1)
-        self.assertEqual(self.active()["learning_task"], "Blood flow model check")
+        self.assertEqual(self.active()["learning_task"], "Tide model check")
         self.assertEqual(len(list((self.root / "daily_logs/chats").glob("*.md"))), 1)
 
     def test_an_unused_block_gets_one_follow_up_and_quiet_hours_hold_it(self):

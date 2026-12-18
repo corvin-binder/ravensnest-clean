@@ -1,7 +1,9 @@
 ---
 title: Observations
+purpose: "Layer 1 catch-all for uninterpreted, provenance-tagged observations about the user, written by /incorporate and the nightly review."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [psychology]
 ---
 
 # Observations

@@ -1,0 +1,17 @@
+[Unit]
+Description=ravensnest second night run: only the steps the 03:00 run left for an empty usage window or its time limit
+After=network-online.target
+Wants=network-online.target
+# The script reports its own failed steps; this catches a script that could not run at all.
+OnFailure=ravensnest-alert@%n.service
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+# Subagents and background Bash would otherwise run async and die when the turn's claude
+# process exits (/droplet §Model, effort, and subagents).
+Environment=CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
+Environment=NIGHTLY_RETRY=1
+ExecStart=/bin/bash /root/projects/ravensnest/.claude/vps/nightly_review.sh
+# ends at once when the first run left nothing
+TimeoutStartSec=3h 30min

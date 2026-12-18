@@ -1,6 +1,6 @@
 ---
 name: writing-style
-description: "Universal writing rules — AI-slop tells to eliminate, prose craft, quality standards — for every writing task in every project. For writing-lib articles also read that repo's prompts/style_guide.md."
+description: "Universal writing rules: AI-slop tells to cut, prose craft and quality standards for every writing task."
 ---
 
 # Writing Style — Universal Rules
@@ -23,7 +23,7 @@ These rules apply to all writing across all projects. They are the baseline. Pro
 
 **American English.** Use American spelling consistently (organization, realize, behavior, center) unless preserving a direct quotation or the user explicitly requests another variety.
 
-**Active voice.** Prefer active voice. Passive constructions obscure who is doing what to whom. Use passive only when the actor is genuinely unknown or irrelevant.
+**Active voice.** Prefer active voice. Passive constructions obscure who is doing what to whom. Use passive only when the actor is unknown or irrelevant.
 
 **No euphemism.** Call things what they are. Euphemism prevents the reader from forming an accurate picture. If the accurate word makes you uncomfortable, that discomfort is information about the topic.
 
@@ -81,7 +81,7 @@ These are the specific failure modes that make writing sound AI-generated. Any s
 
 **Didactic disclaimers** — Do not write "it is important to note that..." or "it is crucial to remember that..." If something is important, its importance should be evident from how you present it.
 
-**Confessional beats** — Do not propose "honest line" openers or closers ("I teach this and I'm still figuring it out myself") in talks, workshops, pitches, applications or other outward-facing material unless the author asks for that register. Models reach for it reflexively; it is rarely useful to the reader.
+**Confessional beats** — Do not propose "honest line" openers or closers ("I teach this and I'm still rebuilding my own practice," "I'm still figuring this out myself") in talks, workshops, pitches, applications or other outward-facing material unless the user asks for that register. Models reach for it reflexively, draft after draft; it is rarely useful to the reader.
 
 **Meta-commentary** — Do not include commentary about the writing process ("In this section, we will discuss...," "This essay explores...," "Let's break this down"). Do not address the reader with pedagogical language unless the genre calls for it.
 
@@ -100,6 +100,8 @@ These are the specific failure modes that make writing sound AI-generated. Any s
 **One-point dilution** — Making a single argument and restating it ten different ways. Pads a simple thesis to feel "comprehensive" by rephrasing the same idea with different metaphors and framings.
 
 **Historical analogy stacking** — Rapid-fire listing of historical companies or tech revolutions to build false authority. Every major argument gets three to five historical examples that all say the same thing.
+
+**Revision narration** — When revising a document with better information, writing the old version in so the new one can be stated against it: "previously X, now Y," "originally," "updated to," "rather than X as earlier noted," "it turns out." The reader never saw the old version and should not have to. State what is true. Keep change language only for change that happened in the world, and give it a date.
 
 **Formulaic conclusions** — Do not use "In conclusion," "To sum up," or "In summary." Do not use the formula "Despite its [positive qualities], [subject] faces challenges..." followed by vague optimism. If you conclude, add synthesis, implication, or provocation that goes beyond recap.
 
@@ -123,7 +125,7 @@ These rules apply to proposals, service descriptions, and B2B documents. They la
 
 **Front-load the financial ask.** State costs in the executive summary, before the justification. Readers calibrate their attention to the price range before deciding how carefully to read the reasoning. Burying the number at the end inverts this — they read pages not knowing what they're being asked to decide.
 
-**Commit to specific numbers, not ranges.** A range signals uncertainty and invites negotiation from weakness. Name the number and stand behind it. If the range is genuinely scope-dependent, explain the conditions that determine which end applies — don't leave the vagueness unexplained.
+**Commit to specific numbers, not ranges.** A range signals uncertainty and invites negotiation from weakness. Name the number and stand behind it. If the range is scope-dependent, explain the conditions that determine which end applies — don't leave the vagueness unexplained.
 
 **Each service component should carry its purpose.** Describe what something does, then add what it enables or what depends on it. "The audit sets the baseline; every later check is measured against it" converts a feature into a value proposition. Feature descriptions without purpose are catalogue copy.
 
@@ -132,6 +134,18 @@ These rules apply to proposals, service descriptions, and B2B documents. They la
 **Bold openers are not list formatting.** Using **First** and **Second** as bold paragraph openers when you're enumerating items is a listicle in a trench coat. Commit to numbered list formatting when you're listing. Commit to prose when you're arguing.
 
 **A professional close includes identity.** "Let us know which tier fits" is a weak close for a B2B document. Name, title, company, and contact information belong at the end. The reader should not need to scroll to find who sent this.
+
+---
+
+## Pangram check
+
+Text headed for a public reader (a CV, cover letter or application answer, a published article, a LinkedIn post) can be run through Pangram's AI detector, which many recruiters and editors use. It needs `PANGRAM_API_KEY` in the environment or the repo's env file, and each run costs money (at the time of writing, Pangram 4.1: $0.05 per 100 words, so about $0.50 per 1,000; a 4,000-word article is about $2), so it never runs unasked: when a draft for a public reader is final or close to it, ask the user in one line whether to run the check, with the price, and run it only on their yes. Drafts, internal notes and anything only the user reads never qualify.
+
+```bash
+python3 .claude/tools/pangram_check.py <file>
+```
+
+It takes markdown or plain text (or `-` for stdin), drops frontmatter and HTML comments before sending, and reports the verdict, the AI / AI-assisted / human fractions and each flagged window with its score. A flagged window is a lead, not a ruling: reread that passage against the tells above and rewrite what is generic or patterned, keeping the user's wording where it is theirs. Never edit text just to game the score, and never touch the user's own prose on a flag without saying so. Rerun only on their word. `doctor` checks the key and shows the balance and this month's spend, at no cost.
 
 ---
 

@@ -200,7 +200,7 @@ headline. For each destination below, either write to it or know why not:
 - decisions, projects and career consequences → the project, career or decision files;
 - principles the user reflexively endorses → `content/wisdom/`; a view the user reached or argued in this chat
   goes to positions, not wisdom;
-- tasks: anything actionable the user named → `content/tasks/todo.md`; a task the chat completes gets
+- tasks: anything actionable the user named → the task list (`content/tasks/todo.md` for Today, Urgent and Learning, `todo_active.md` for Active, Work (optional), Blocked and Writing, `todo_backlog.md` for Backlog); a task the chat completes gets
   archived (and its project's next step created);
 - detours: every side topic, question parked for later, or model worth testing that came up (from
   them, or from the assistant and taken up by them) and deserves its own conversation becomes a task
@@ -234,7 +234,7 @@ HELP = """Chat with one model; the library comes in only when you ask.
 /status · /context · /retry
 
 Modes load a skill's prompt: {modes}.
-A mode can take a question from the library: `/world_model_test Q-066` shows it, loads the record
+A mode can take a question from the library: `/world_model_test Q-001` shows it, loads the record
 around it, and checks your answer against it; /ingest then resolves the question.
 Any message can start with a model and an effort, and the switch holds for the rest of the chat:
 `Opus. High effort. <message>` or `Sonnet low effort …`. A message of only such words just switches
@@ -294,7 +294,10 @@ class Config:
         self.owner = min(self.allowed) if self.allowed else None  # private chat id == user id
         self.proactive = get("CHAT_PROACTIVE", "on") != "off"
         self.calendar = get("CHAT_CALENDAR", "primary")
-        self.agenda_every = int(get("CHAT_AGENDA_MINUTES", "5"))
+        # Calendar blocks open no sessions by default: this chat does not need to read the Google
+        # Calendar. CHAT_CALENDAR_BLOCKS=on lets calendar blocks open sessions and tightens the agenda poll.
+        self.calendar_blocks = get("CHAT_CALENDAR_BLOCKS", "off") == "on"
+        self.agenda_every = int(get("CHAT_AGENDA_MINUTES", "5" if self.calendar_blocks else "15"))
         self.quiet = get("CHAT_QUIET_HOURS", "23:00-08:00")
         self.push_cap = int(get("CHAT_PUSH_MAX_PER_DAY", "4"))
         self.push_gap = int(get("CHAT_PUSH_MIN_GAP_MINUTES", "60"))
@@ -442,10 +445,10 @@ def system_prompt(session, root=ROOT):
 
 
 def find_question(root, qid):
-    """A question from content/_questions_library.md: heading, body, and any answer the user already typed."""
-    try:
-        text = (root / "content/_questions_library.md").read_text()
-    except OSError:
+    """A question from the question queue (front file, then backlog): heading, body, and any answer the user already typed."""
+    text = "\n".join((root / f"content/{name}").read_text() for name in ("_questions_library.md", "_questions_backlog.md")
+                     if (root / f"content/{name}").exists())
+    if not text:
         return None
     match = re.search(rf"^### {re.escape(qid)} (.*?)\n(.*?)(?=^### |^## |\Z)", text, re.M | re.S)
     if not match:
@@ -504,10 +507,12 @@ class Telegram:
                               headers={"Content-Type": "application/json"})
         return self._open(req, _timeout)
 
-    def send(self, chat, text, markup=None):
+    def send(self, chat, text, markup=None, silent=False):
         parts = list(chunks(text))
         for n, chunk in enumerate(parts):
             extra = {"reply_markup": markup} if markup and n == len(parts) - 1 else {}
+            if silent:
+                extra["disable_notification"] = True
             try:
                 self.call("sendMessage", chat_id=chat, text=to_html(chunk), parse_mode="HTML",
                           link_preview_options={"is_disabled": True}, **extra)
@@ -524,6 +529,18 @@ class Telegram:
         req = request.Request(self.base + "sendDocument", data=body,
                               headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
         return self._open(req, 60)
+
+    def send_media(self, chat, path, kind="voice"):
+        """Upload an audio file: kind "voice" (OGG/Opus, shown as a voice note) or "audio" (MP3)."""
+        boundary = secrets.token_hex(16)
+        path = Path(path)
+        mime = "audio/ogg" if kind == "voice" else "audio/mpeg"
+        body = f'--{boundary}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{chat}\r\n'.encode()
+        body += (f'--{boundary}\r\nContent-Disposition: form-data; name="{kind}"; filename="{path.name}"\r\n'
+                 f"Content-Type: {mime}\r\n\r\n").encode() + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+        req = request.Request(self.base + ("sendVoice" if kind == "voice" else "sendAudio"), data=body,
+                              headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+        return self._open(req, 120)
 
     def download(self, file_id, folder):
         path = self.call("getFile", file_id=file_id)["file_path"]
@@ -1027,11 +1044,12 @@ class Bot:
         chat, today = self.cfg.owner, str(now().date())
         if self.agenda.get("day") != today:
             self.agenda = {"day": today, "sent": 0, "last": "", "blocks": {}, "reminded": False}
-        try:
-            events = self.calendar_today()
-        except Exception as exc:  # noqa: BLE001 - a calendar outage must not stop the chat
-            log(f"agenda: calendar read failed: {type(exc).__name__}: {exc}")
-            events = []
+        events = []
+        if self.cfg.calendar_blocks:
+            try:
+                events = self.calendar_today()
+            except Exception as exc:  # noqa: BLE001 - a calendar outage must not stop the chat
+                log(f"agenda: calendar read failed: {type(exc).__name__}: {exc}")
         for event in events:
             block = block_of(event)
             if block:

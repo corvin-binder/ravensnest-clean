@@ -1,6 +1,6 @@
 ---
 name: disagreement
-description: Adjudicate explicit user pushback on an agent claim, plan, interpretation, or advice. Use when the user says the agent is wrong or misunderstood them; decide whether to revise or push back, persist warranted corrections, and check the replacement.
+description: "Protocol for when the user disagrees with or corrects an agent claim: push back, revise, or update the repo, and check back."
 ---
 
 # Disagreement Protocol
@@ -35,7 +35,7 @@ Do not use this for ordinary preference changes, minor wording edits, or new inf
 Briefly state:
 
 - **Agent claim:** what the agent said or implied
-- **The user's correction:** what they are now saying instead
+- **The user's correction:** what the user is now saying instead
 - **Type:** local fact, repo fact, interpretation, prediction, advice, value/principle, preference, or wording
 
 If the disagreement is unclear, ask one short crux question.
@@ -58,6 +58,7 @@ If the user's disagreement reveals that the repo or current agent model was wron
 
 1. Identify whether a durable update is needed.
 2. Update the relevant file(s) if appropriate.
+   Write the corrected view flat into the file, as if it had been right from the start (CLAUDE.md §Write the current truth, not the revision). The file carries no "previously" or "corrected from"; the before/after block below goes in chat and logs only. Use `_evolution.md` or a position's evolution section only when the user's view itself moved, not when the agent misread it.
 3. Do not silently replace the old conception. Report the replacement explicitly:
 
 ```text

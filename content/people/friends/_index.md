@@ -1,7 +1,7 @@
 ---
 title: Friends
 created: YYYY-MM-DD
-last_updated: 2026-08-22
+last_updated: YYYY-MM-DD
 ---
 
 # Friends

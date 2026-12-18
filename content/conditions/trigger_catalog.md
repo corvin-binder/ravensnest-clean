@@ -1,8 +1,9 @@
 ---
 title: Trigger Catalog
+purpose: "Known triggers for the user's negative states, with the context in which each fires."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [conditions, triggers, causal-model]
+tags: [psychology]
 ---
 
 # Trigger Catalog

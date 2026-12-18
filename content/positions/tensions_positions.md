@@ -1,7 +1,9 @@
 ---
 title: Tensions between positions
+purpose: "Places where two of the user's positions pull against each other, each logged as an open tension that becomes a question."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [philosophy]
 ---
 
 # Tensions between positions

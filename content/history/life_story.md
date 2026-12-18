@@ -1,8 +1,9 @@
 ---
 title: Life Story
+purpose: "The biographical backbone of the user's life in chapters, from childhood to now."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [history, biography]
+tags: [biography]
 ---
 
 # Life Story

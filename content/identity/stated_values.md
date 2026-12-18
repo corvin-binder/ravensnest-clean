@@ -1,7 +1,9 @@
 ---
 title: Stated Values
+purpose: "What the user explicitly says they value, verbatim or in close paraphrase with provenance, the Layer 1 input to values reconciliation."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [values]
 ---
 
 # Stated Values

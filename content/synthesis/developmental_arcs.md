@@ -1,8 +1,9 @@
 ---
 title: Developmental Arcs
+purpose: "Long-running arcs in the user's development over months or quarters, plus cross-domain correlations held until they are causal enough for conditions."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [synthesis, development, longitudinal]
+tags: [psychology]
 ---
 
 # Developmental Arcs

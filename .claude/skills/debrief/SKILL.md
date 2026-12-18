@@ -1,6 +1,6 @@
 ---
 name: debrief
-description: Post-interaction capture — process a conversation, meeting, or event into people updates, tasks, and observations. Use when the user says "/debrief", "debrief me", "let me download", or wants to capture what happened in an interaction.
+description: "Turn a conversation, meeting or event into people updates, tasks and observations. Use for \"/debrief\", \"debrief me\"."
 ---
 
 # Debrief
@@ -23,7 +23,7 @@ After the main capture, ask one more thing: **"Did any known pattern fire? (See 
 
 If yes, run `/pattern` semantics inline: log the instance, refine if warranted. Don't make this heavy — one-line context, one-line takeaway, append, done. If the user says no or shrugs, move on.
 
-Before processing the debrief answer, run `/conversation-log`: append the user's raw account to `daily_logs/YYYY-MM-DD.md`, including Telegram-provided text if that is the interface. The log is for future search; the structured updates below still need their own justification.
+Before processing the debrief answer, run `/conversation-log`: append the user's raw account to `daily_logs/YYYY-MM-DD.md`, including Telegram-provided text if that is the interface. The log is for future search; the structured updates below still need their own justification. When writing what the user said into any file, keep their wording and their hedges as `/incorporate` §Core principle sets out ("What the user said travels as the user said it").
 
 ### 2. Process the response
 
@@ -48,7 +48,7 @@ Extract action items from what the user said. Look for:
 - Any commitment or next step, even if not explicitly flagged
 
 For each:
-1. Add to `content/tasks/todo.md` in the appropriate section (default: Active; Urgent if clearly high-urgency; Backlog with a `trigger:` for someday items)
+1. Add to `content/tasks/todo*.md` in the appropriate section (default: Active; Urgent if clearly high-urgency; Backlog with a `trigger:` for someday items)
 2. Include the person's name in the task context
 3. Push to Google Tasks via MCP `manage_task`
 4. Update `content/tasks/.sync_state.json`
@@ -85,7 +85,7 @@ If the interaction clearly shifted the user's mood, energy, or focus:
 
 #### Cross-system flags
 
-- If the interaction involves company business: note that `company-lib/` may need updating. Mention specific files if you can identify them.
+- If the interaction involves company business: route it to the relevant company project folder in `content/projects/`, or note that `company-lib/` may need updating if the library keeps one (`content/identity/integrations/company_sync.md`). Mention specific files if you can identify them.
 - If it sparks a writing idea: offer to add a seed to `content/wisdom/article_ideas/`
 - If it affects a project in `content/projects/`: note which project and what changed
 
@@ -108,7 +108,8 @@ If nothing was captured beyond a contact update, that's fine. Say so. Not every 
 - People file updates (`last_contact`, interaction notes) are factual; write them as the debrief runs.
 - Observations, wisdom candidates, and focus shifts get offered, not imposed.
 - Interaction notes are a sentence or two per contact — enough to jog memory later.
-- Standard library conventions apply, including the Google Tasks push after any `content/tasks/todo.md` edit.
+- When the debrief corrects what a file says about a person, project or plan, rewrite it to the current truth; only a change that happened in the world gets dated (CLAUDE.md §Write the current truth, not the revision).
+- Standard library conventions apply, including the Google Tasks push after any `content/tasks/todo*.md` edit.
 
 ## Escalation rule
 

@@ -10,6 +10,10 @@ Reads:
   python3 .claude/tools/google_workspace.py doctor               # credential, scopes, API reachability
   python3 .claude/tools/google_workspace.py tasks check          # drift report, no writes
   python3 .claude/tools/google_workspace.py tasks adopt          # safe mappings into .sync_state.json
+  python3 .claude/tools/google_workspace.py tasks close-ticked [--dry-run]
+                                                                 # archive locally what the user ticked in Google
+  python3 .claude/tools/google_workspace.py tasks new [--min-age 60] [--json]
+                                                                 # what the user typed into Google that no task file holds
   python3 .claude/tools/google_workspace.py calendar [--date YYYY-MM-DD] [--days N] [--ids]
 
 Writes (every task write also updates content/tasks/.sync_state.json):
@@ -35,7 +39,14 @@ import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-import requests
+try:
+    import requests
+except ImportError:  # --help and argument errors work without it; the first API call says what to install
+    class _MissingRequests:
+        def __getattr__(self, name):
+            sys.exit("google_workspace.py needs requests: pip install -r .claude/tools/requirements.txt")
+
+    requests = _MissingRequests()
 
 # IANA time zone for "today" and calendar queries, e.g. America/Chicago. Set RAVENSNEST_TZ in .env or the environment.
 TZ_NAME = os.environ.get("RAVENSNEST_TZ", "UTC")
@@ -43,11 +54,12 @@ TZ = ZoneInfo(TZ_NAME)
 TASKS = "https://tasks.googleapis.com/tasks/v1"
 CALENDAR = "https://www.googleapis.com/calendar/v3/calendars"
 REPO = Path(__file__).resolve().parents[2]
-TODO = REPO / "content/tasks/todo.md"
+# The task list is three files; each section (one Google Tasks list) lives in exactly one of them.
+TODO_FILES = [REPO / "content/tasks" / name for name in ("todo.md", "todo_active.md", "todo_backlog.md")]
 STATE = REPO / "content/tasks/.sync_state.json"
 # Account: USER_GOOGLE_EMAIL (set in the MCP server config), else the Tasks account recorded in the sync state.
 EMAIL = os.environ.get("USER_GOOGLE_EMAIL") or (json.loads(STATE.read_text()).get("email") if STATE.exists() else None)
-SECTIONS = ["Today", "Urgent", "Active", "Backlog", "Learning", "Blocked"]
+SECTIONS = ["Today", "Urgent", "Active", "Work", "Backlog", "Learning", "Blocked", "Checklist", "Writing"]
 
 
 def cred_path():
@@ -103,7 +115,8 @@ class Google:
 def parse_todo():
     """Section -> list of task titles, in file order. Title = first **bold** span of a top-level bullet."""
     out, section = {s: [] for s in SECTIONS}, None
-    for line in TODO.read_text().splitlines():
+    lines = [line for path in TODO_FILES if path.exists() for line in path.read_text().splitlines() + ["## -"]]
+    for line in lines:
         m = re.match(r"^## (\w+)", line)
         if m:
             section = m.group(1) if m.group(1) in SECTIONS else None
@@ -129,7 +142,7 @@ def pull_tasks(g, state):
             google[t["id"]] = {"title": (t.get("title") or "").strip(), "list": name,
                                "status": t.get("status"), "due": (t.get("due") or "")[:10] or None,
                                "notes": t.get("notes") or "", "updated": t.get("updated"),
-                               "completed": (t.get("completed") or "")[:10] or None}
+                               "completed": (t.get("completed") or "")[:10] or None, "parent": t.get("parent")}
     return google
 
 
@@ -188,12 +201,145 @@ def check(g, state):
     return rep, google
 
 
+def captures(google, state, local, now=None, min_age=60, ticked_days=14, archived="", skip=()):
+    """What the user typed into Google themselves that no task file holds: (open ones, ones the user ticked before they were filed).
+
+    Every task an agent creates is mapped by its Google id as it is created, so an open task whose id no mapping
+    holds is theirs. `bare` says its notes are empty too, the usual shape of a phone capture. A task changed less
+    than `min_age` minutes ago waits for the next run, because a session may be in the middle of filing it.
+    `skip` holds ids that `tasks adopt` will map by itself (same title, same list, already in a task file).
+    """
+    now = now or dt.datetime.now(dt.timezone.utc)
+    known = set(skip)
+    for m in state.get("tasks", {}).values():
+        known.add(m.get("google_id"))
+        for sub in (m.get("subtasks") or {}).values():
+            known.add(sub.get("google_id") if isinstance(sub, dict) else sub)
+    where = {}
+    for section, titles in local.items():
+        for title in titles:
+            where.setdefault(title, []).append(section)
+    fresh, ticked = [], []
+    for gid, t in google.items():
+        if gid in known or not t["title"]:
+            continue
+        changed = dt.datetime.fromisoformat((t.get("updated") or now.isoformat()).replace("Z", "+00:00"))
+        row = {"title": t["title"], "list": t["list"], "google_id": gid, "due": t.get("due"),
+               "notes": t.get("notes") or "", "bare": not (t.get("notes") or "").strip(),
+               "typed": changed.astimezone(TZ).date().isoformat(),
+               "under": (google.get(t.get("parent")) or {}).get("title"), "local": where.get(t["title"], [])}
+        if t["status"] == "completed":
+            day = t.get("completed")
+            if day and (now.date() - dt.date.fromisoformat(day)).days <= ticked_days and t["title"] not in archived:
+                ticked.append({**row, "ticked": day})
+        elif (now - changed).total_seconds() >= min_age * 60:
+            fresh.append(row)
+    return sorted(fresh, key=lambda r: r["typed"]), sorted(ticked, key=lambda r: r["ticked"])
+
+
+def capture_lines(fresh, ticked):
+    out = []
+    for r in fresh:
+        out.append(f"  {r['list']} · \"{r['title']}\" · typed {r['typed']}"
+                   + (f" · under \"{r['under']}\"" if r["under"] else "")
+                   + (f" · due {r['due']}" if r["due"] else "")
+                   + (" · no notes" if r["bare"] else f" · their notes: {' '.join(r['notes'].split())[:120]}")
+                   + (f" · same title is open locally in {', '.join(r['local'])}" if r["local"] else ""))
+    for r in ticked:
+        out.append(f"  {r['list']} · \"{r['title']}\" · ticked {r['ticked']} before it was filed")
+    return out
+
+
+def archive_text():
+    return "\n".join(p.read_text() for p in sorted((REPO / "content/tasks/archive").glob("*.md")))
+
+
+def take_block(text, title):
+    """(text without the task's block, the block) for the one top-level bullet with this title, else None.
+
+    A block runs from its `- **Title**` line to the next top-level bullet, heading or rule.
+    """
+    lines = text.split("\n")
+    starts = [i for i, l in enumerate(lines)
+              if (m := re.match(r"^- \*\*(.+?)\*\*", l)) and m.group(1).strip() == title]
+    if len(starts) != 1:
+        return None
+    a = starts[0]
+    b = a + 1
+    while b < len(lines) and not re.match(r"^(- \*\*|## |---\s*$)", lines[b]):
+        b += 1
+    block = lines[a:b]
+    while block and not block[-1].strip():
+        block.pop()
+    rest = lines[:a] + lines[b:]
+    return "\n".join(rest), "\n".join(block)
+
+
+def close_ticked(rep, files=None, archive_dir=None, dry_run=False):
+    """Archive every task that is completed in Google and still open locally. No Google writes.
+
+    Their tick is the authored signal, so this needs no judgement; what does (a project's progress
+    log and next task, a recurring task's next date) is returned as follow-ups for the caller.
+    """
+    files = files or TODO_FILES
+    archive_dir = archive_dir or REPO / "content/tasks/archive"
+    closed, skipped, follow = [], [], []
+    for item in rep["completed_in_google"]:
+        key, day = item["key"], item.get("completed") or dt.date.today().isoformat()
+        if not item["still_local"]:
+            continue
+        hits = [(f, r) for f in files if f.exists() and (r := take_block(f.read_text(), key))]
+        if len(hits) != 1:
+            skipped.append(f"{key}: found in {len(hits)} task files, close it by hand")
+            continue
+        path, (rest, block) = hits[0]
+        project = re.search(r"\bproject: ([\w-]+)", block)
+        if project and project.group(1) != "none":
+            follow.append(f"{key}: log the outcome in progress_{project.group(1)}.md and create the project's next task")
+        if "recurring instance" in block:
+            follow.append(f"{key}: set the next date in content/tasks/recurring_tasks.md")
+        closed.append(f"{key} ({day})")
+        if dry_run:
+            continue
+        archive = archive_dir / f"{day[:4]}.md"
+        old = archive.read_text() if archive.exists() else f"# Task Archive — {day[:4]}\n"
+        old = re.sub(r"^last_updated: .*$", f"last_updated: {dt.date.today().isoformat()}", old, count=1, flags=re.M)
+        archive.write_text(old.rstrip("\n") + f"\n\n{block}\n  *Done {day}:* ticked in Google.\n")
+        path.write_text(rest)
+    return closed, skipped, follow
+
+
 def cmd_tasks(args):
     if not STATE.exists():
         sys.exit(f"no task sync state yet: run /sync once to create {STATE.relative_to(REPO)}")
     state = json.loads(STATE.read_text())
     g = Google()
     rep, google = check(g, state)
+    adoptable = {a["google_id"] for a in rep["adoptable"]}
+    if args.action == "close-ticked":
+        closed, skipped, follow = close_ticked(rep, dry_run=args.dry_run)
+        verb = "would archive" if args.dry_run else "archived"
+        print(f"{verb} {len(closed)} task(s) ticked in Google" + (":" if closed else ""))
+        for label, rows in (("", closed), ("SKIPPED ", skipped), ("FOLLOW-UP ", follow)):
+            for row in rows:
+                print(f"  {label}{row}")
+        fresh, ticked = captures(google, state, parse_todo(), archived=archive_text(), skip=adoptable)
+        if fresh or ticked:
+            print(f"PHONE CAPTURES ({len(fresh) + len(ticked)}), to file per content/tasks/_index.md §Phone captures:")
+            print("\n".join(capture_lines(fresh, ticked)))
+        return
+    if args.action == "new":
+        fresh, ticked = captures(google, state, parse_todo(), min_age=args.min_age, archived=archive_text(),
+                                 skip=adoptable)
+        if args.json:
+            print(json.dumps({"captures": fresh, "ticked_before_filing": ticked}, indent=1, ensure_ascii=False))
+        elif fresh or ticked:
+            print(f"{len(fresh)} in Google that no task file holds, {len(ticked)} ticked before they were filed:")
+            print("\n".join(capture_lines(fresh, ticked)))
+            print("File each per content/tasks/_index.md §Phone captures.")
+        else:
+            print("nothing new in Google")
+        return
     if args.action == "check":
         summary = {k: (len(v) if isinstance(v, list) else v) for k, v in rep.items()}
         print(json.dumps({"summary": summary, **{k: v for k, v in rep.items() if k != "in_sync"}},
@@ -369,7 +515,7 @@ def cmd_task_done(args):
           body={"status": "completed"})
     edit_state(lambda s: None)
     print(f"completed {args.key!r} in {section} ({gid})")
-    print("local side is yours: archive it in content/tasks/archive/YYYY.md and drop it from todo.md")
+    print("local side is yours: archive it in content/tasks/archive/YYYY.md and drop it from the task file it is in")
 
 
 def cmd_task_delete(args):
@@ -480,6 +626,10 @@ def main():
     t = sub.add_parser("tasks").add_subparsers(dest="action", required=True)
     t.add_parser("check")
     t.add_parser("adopt")
+    t.add_parser("close-ticked").add_argument("--dry-run", action="store_true")
+    tn = t.add_parser("new")
+    tn.add_argument("--min-age", type=int, default=60, help="skip tasks changed in the last N minutes")
+    tn.add_argument("--json", action="store_true")
     ta = t.add_parser("add")
     ta.add_argument("title")
     ta.add_argument("--list", default="Active", choices=SECTIONS)
@@ -523,7 +673,7 @@ def main():
             w.add_argument("--marker", help="text after `ravensnest:`; default `added <today>`")
         else:
             w.add_argument("--approved", action="store_true",
-                           help="the user gave their go for this specific unmarked event")
+                           help="The user gave their go for this specific unmarked event")
         if name == "update":
             w.add_argument("--summary", dest="summary_new")
             w.add_argument("--description")
@@ -535,7 +685,8 @@ def main():
     if a.cmd == "calendar" and getattr(a, "action", None) == "update":
         a.summary = a.summary_new
     handlers = {
-        ("tasks", "check"): cmd_tasks, ("tasks", "adopt"): cmd_tasks,
+        ("tasks", "check"): cmd_tasks, ("tasks", "adopt"): cmd_tasks, ("tasks", "close-ticked"): cmd_tasks,
+        ("tasks", "new"): cmd_tasks,
         ("tasks", "add"): cmd_task_add, ("tasks", "update"): cmd_task_update,
         ("tasks", "done"): cmd_task_done, ("tasks", "delete"): cmd_task_delete,
         ("calendar", None): cmd_calendar, ("calendar", "add"): cmd_calendar_add,

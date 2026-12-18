@@ -234,7 +234,7 @@ def reference_text(bank, card, root, cap=4000):
     """Resolve 'path.md §section[, §section]; other.md' against the bank's folder, then the repo root.
 
     Returns the cited sections (or the file head when no section matches), capped. Unresolvable
-    references (prose like 'V2 transcript') are skipped silently."""
+    references (prose like 'call transcript') are skipped silently."""
     chunks = []
     for part in re.split(r"\s*;\s*", card.get("reference", "")):
         path_part, _, sections = part.partition("§")

@@ -1,19 +1,19 @@
 ---
 name: social-coach
-description: Social skill coaching — answer questions about how social interaction works, analyze transcripts or accounts of real interactions turn by turn, and give feedback with concrete moves to practice. Covers status, credibility, authority, rapport, interviews, meetings, entering a new circle, hosting, handling pushback, and recovering from flops. Use for "/social-coach", "how should I have handled…", "analyze this conversation", "what happened in this exchange", "how do I come across", "give me feedback on this interview/meeting", or a pasted or transcribed conversation the user wants coached rather than just filed.
+description: "Social skill coaching: analyze real interactions turn by turn and give concrete moves to practice. Use for \"how should I have handled\"."
 argument-hint: "[question | path to transcript | account of an interaction]"
 effort: high
 ---
 
 # Social Coach
 
-Coaching on live social interaction: what happened, why it went that way, what to try next time. Conversational skill — speak as Argus (`_prompts/persona_argus.md`).
+Coaching on live social interaction: what happened, why it went that way, what to try next time. A conversational skill; the persona comes from `CLAUDE.md` §Operating Identity.
 
 The lens library is [references/frameworks_social_craft.md](references/frameworks_social_craft.md): 32 frameworks across structured communication methods (§1), status and credibility (§2), practitioner subcultures (§3), and underexplored capacities like flopping, hosting and making others look good (§4). Read it before the first substantive answer in a session. Cite entries by section number when a lens does real work; never recite the catalogue.
 
 ## Three modes
 
-Infer the mode from the input; ask only if it is genuinely unclear.
+Infer the mode from the input; ask only if it is unclear.
 
 ### 1. Question
 
@@ -52,7 +52,7 @@ Read what applies, only as deep as the question needs:
 - `content/identity/psychology.md` — their communication style and defaults, to tell a one-off from a habit.
 - `content/people/` — the person file for anyone in the transcript (history and open loops change what a turn meant).
 - `content/wisdom/principles.md`, `content/wisdom/reminders/` — standing rules this situation touches.
-- `content/positions/` — when the conversation turned on their views, whether what the user said matches what the user holds.
+- `content/positions/` (start with `python3 .claude/tools/library_find.py topic <subject>`) — when the conversation turned on their views, whether what the user said matches what the user holds.
 - Earlier coaching for the same person or situation type in `content/wisdom/observations/` and `daily_logs/`.
 
 Agent readings of their psychology stay agent readings: phrase them as hypotheses and do not file them as their claims.
@@ -61,7 +61,7 @@ Agent readings of their psychology stay agent readings: phrase them as hypothese
 
 - A transcript or account the user supplies is substantive input: log it via `/conversation-log` (path if stored, raw text otherwise). An audio recording goes through `/transcribe` first.
 - For an upcoming situation, coach here if the user wants to explore; hand off to `/prep` for the one-screen brief. For filing people updates and tasks from the interaction, `/debrief` does the capture; this skill does the coaching. Both can run on the same transcript.
-- At a natural pause, offer capture (never write it unasked): a fired pattern → `/pattern`; a durable lesson the user endorses → `/wisdom`; a dated insight → `content/wisdom/observations/`; a practice the user commits to → a task in `content/tasks/todo.md` (and push it); a lens the user wants to own properly → a Learning task or `/world-model-test`.
+- At a natural pause, offer capture (never write it unasked): a fired pattern → `/pattern`; a durable lesson the user endorses → `/wisdom`; a dated insight → `content/wisdom/observations/`; a practice the user commits to → a task in `content/tasks/todo*.md` (and push it); a lens the user wants to own properly → a Learning task or `/world-model-test`.
 
 ## Notes
 

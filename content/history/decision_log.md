@@ -1,7 +1,9 @@
 ---
 title: Decision Log
+purpose: "Major life decisions with their date, the options, the reasoning at the time and how they turned out."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [biography, values]
 ---
 
 # Decision Log

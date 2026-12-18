@@ -8,7 +8,7 @@ last_updated: YYYY-MM-DD
 
 Situational wisdom — "when X comes up, remember Y." Unlike principles (which are unconditional), reminders are contextual triggers tied to specific situations, moods, or patterns.
 
-**File format:** `title.md`
+**File format:** `reminder_<topic>.md`
 
 ---
 

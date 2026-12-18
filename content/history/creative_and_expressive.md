@@ -1,8 +1,9 @@
 ---
 title: Creative and Expressive History
+purpose: "The user's history with creative expression (writing, music, movement, aesthetics) and how it has changed over time."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
-tags: [history, creative]
+tags: [biography, communication]
 ---
 
 # Creative and Expressive History

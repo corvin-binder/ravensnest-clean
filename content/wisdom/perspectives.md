@@ -1,7 +1,9 @@
 ---
 title: Perspectives
+purpose: "Mental models and lenses the user applies to situations, people and systems, one per heading, added through /wisdom and /incorporate."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [philosophy, values]
 ---
 
 # Perspectives

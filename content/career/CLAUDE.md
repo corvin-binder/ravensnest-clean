@@ -1,40 +1,46 @@
 # content/career/ — working notes
 
-Context that shapes how to work in this folder. Distinct from `_index.md` (which describes the file layout) and `profile_career.md` (which is the durable artifact).
+How to work in this folder. `_index.md` maps the files; `profile_career.md` is the durable artifact.
+
+## Mode
+
+[One line you keep current: "actively looking", "not actively looking", or "one process open", with the date it last changed.] The mode decides how agents treat this folder. While actively looking, `submission_plan.md` is the live entry point. While not looking, the finished search is parked in an archive folder (`zz_job_search_<year>/`, sorted to the bottom): read it for evidence and reusable wording, but don't treat its "next steps" as live. A single outside process that stays open while you are not looking keeps its own folder under `applications/`.
 
 ## What this folder is for
 
 Two goals running in parallel:
 
-1. **Proximate** — prepare specific job applications, one `content/career/applications/<company>/` folder per target. Sequencing and open decisions live in `submission_plan.md`; the per-application process lives in `application_playbook.md`.
+1. **Proximate** — prepare specific job applications, one `applications/<company>/` folder per target. Sequencing and open decisions live in `submission_plan.md`; the per-application process lives in `application_playbook.md`.
 2. **Long-term** — maintain a durable knowledge base of your professional self that future applications, pitches, intros, and bios can draw from.
 
-These are not separate jobs. Anything written for a proximate application that has long-term reuse value should be reflected back into `profile_career.md`. Anything in `profile_career.md` that needs to be exposed for a specific application gets restated in that application's folder.
-
-`profile_career.md` is the long-term artifact. `questions_career.md` surfaces gaps and gets answered iteratively. Everything under `applications/` is scoped to one company. A ready-to-copy skeleton lives in `applications/_company_template/`.
+These are not separate jobs. Anything written for a proximate application that has long-term reuse value is reflected back into `profile_career.md`. Anything in `profile_career.md` that needs to be exposed for a specific application gets restated in that application's folder.
 
 ## Structure
 
-- **`content/career/` root** — comprehensive sources plus the two cross-company guides (`submission_plan.md`, `application_playbook.md`).
-- **`content/career/applications/<company>/`** — directed material and company-specific research, one folder per company, each with its own `CLAUDE.md`. Sent applications without a live process move to `applications/sent_out/<company>/`.
+- **`content/career/` root** — the comprehensive sources (`profile_career.md`, `cv_master.md`, `cv_background.md`, `current_state_career.md`, `questions_career.md`, `intel/`) plus the two cross-company guides (`submission_plan.md`, `application_playbook.md`).
+- **`interview_prep/`** — the reusable toolkit for any process: the spaced-repetition deck `drill_bank_career.md` (`/interview-drill`), and, as you build them, a behavioural story bank and salary negotiation notes.
+- **`applications/<company>/`** — directed material and company-specific research, one folder per company, each with its own `CLAUDE.md` (status, people, next step). A process with several conversations keeps one folder per round under *rounds/*. A ready-to-copy skeleton lives in `applications/_company_template/`. Sent applications without a live process move to `applications/sent_out/<company>/`.
+- ***current_situation/*** (optional, create when needed) — private decision support when you are weighing paths against each other (stay, an offer, your own company). Time-bound analysis, not application copy: an overview of the current status of every path, then `options_` and `decision_frame_` files for weighing terms once they exist.
 
-## Working preferences
+## Rules
 
-- **CV process:** research how the company reads CVs, then write the application folder's `cv_<company>.md` directly from `cv_master.md` + `cv_background.md`, cut to length, with no change log above it. The root `cv_master.md` is a mirror of the formatted document you actually send, not an agent-owned draft: do not edit it during tailoring. The user applies what survives in the real document, then refreshes the mirror.
-- **CV length and density:** bias toward over-inclusion and let the user curate down. Never force an application into one page or draft a minimal CV that asks the user to supply the substance.
-- **Human edit passes are calibration:** when the user pastes back an edited application CV, diff the content choices against the prior draft, preserve the application version, and promote only reusable facts and editorial lessons into `profile_career.md`, `cv_master.md`, `cv_background.md`, and this workflow.
-- **Comprehensive vs. directed files — the hard rule.** The `content/career/` root holds the **comprehensive source of truth**: `profile_career.md`, `cv_master.md`, `cv_background.md`, `current_state_career.md`, `intel/`. These contain *all* information about your professional self. Everything under `applications/` holds **directed cuts** — versions tailored to one company and one role. **No piece of information may live only in a directed file.** When something new surfaces during application work — a project detail, a stakeholder anecdote, a corrected fact — reflect it back to the comprehensive source *first*, then derive the directed-version update. Treat directed files as derivations, never origins.
+- **Comprehensive vs. directed — the hard rule.** The root (plus *current_situation/* and `intel/`) is comprehensive: it holds *all* information about your professional self. Everything under `applications/` is a directed cut for one company and one role. **No fact may live only in a directed file:** when something new surfaces during application work (a project detail, a stakeholder anecdote, a corrected fact), reflect it to the comprehensive source first, then derive the directed version. Role-specific wording stays local.
+- **CV process:** research how the company reads CVs, then write `cv_<company>.md` in that company's folder as one finished document from `cv_master.md` + `cv_background.md`, cut to the two-page baseline. No edit briefs or diffs against a baseline: you send the CV, not the change log. `cv_master.md` mirrors the formatted document you actually send and stays untouched during tailoring; you apply what survives in the real document and refresh the mirror. Full rules in `application_playbook.md`.
+- **CV length and density:** two pages is the baseline. Over-include while drafting and let the user curate; never draft a minimal CV that asks the user to supply the substance.
+- **Human edit passes are calibration:** when the user pastes back an edited CV, diff the content choices against the prior draft, keep the application version, and promote only reusable facts and editorial lessons into `profile_career.md`, `cv_background.md`, and this workflow.
 
 ## What goes where
 
-- **Career-facing artifacts** (CVs, essays, cover letters, profile, questions, application sub-folders) → here.
+- **Career-facing artifacts** (CVs, essays, cover letters, profile, questions, interview prep) → here.
 - **Company artifacts** (proposals, pitches, customer notes, sales material) → a company repo, if you keep one. Cite from here when career writing needs that evidence.
-- **Identity claims, values, psychology, strengths, weaknesses** → `content/identity/`. Don't re-derive in `profile_career.md`; synthesize with provenance.
-- **Historical narrative arc** → `content/history/`. Same.
-- **Open questions general to life** → `content/_questions_library.md` at repo root. Career-specific questions → `content/career/questions_career.md`.
+- **Identity claims, values, psychology, strengths, weaknesses** → `content/identity/`; **historical arc** → `content/history/`. Don't re-derive in `profile_career.md`; synthesise with provenance.
+- **Open questions:** general → `content/_questions_library.md`; career-specific → `questions_career.md`; company-specific gates → the company folder.
+- **People met in a process** (recruiters, interviewers) → `content/people/` once they matter beyond one round.
 
-## When new applications appear
+## When a process starts or ends
 
-Copy `applications/_company_template/` to `applications/<company>/`, fill in its `CLAUDE.md` with that company's process and constraints, and register it in `applications/_index.md` and `submission_plan.md`. Do not duplicate `profile_career.md`-level content there — link to it.
-
-Once an application is sent and has no live process, move its folder to `applications/sent_out/<company>/` with its `submission_record.md` in place. Moving a folder breaks its relative pointers in both directions — fix them in the same pass, including the references to it from `_index.md`, `applications/_index.md`, `submission_plan.md`, `application_playbook.md`, `now.md` and `content/tasks/todo.md`.
+- **New process:** copy `applications/_company_template/` to `applications/<company>/`, fill in its `CLAUDE.md` with that company's process and constraints, and register it in `applications/_index.md` and `submission_plan.md`. Do not duplicate `profile_career.md`-level content there; link to it.
+- **Process ends:** move the folder to `applications/sent_out/<company>/` with its `submission_record.md` in place, keeping its *rounds/* shape, and update the overview in *current_situation/* if you keep one.
+- **Search ends:** move the whole search (submission plan, applications, research) into `zz_job_search_<year>/` with its own `_index.md`, and set the mode line above.
+- **Search restarts:** start from the archived submission plan and shortlist, re-verify every posting, and decide with the user whether the archive folder becomes live again or a new one starts.
+- **Moving a folder breaks its relative pointers in both directions** — fix them in the same pass, including the references to it from `_index.md`, `applications/_index.md`, `submission_plan.md`, `application_playbook.md`, `now.md` and the task list (`content/tasks/todo*.md`).

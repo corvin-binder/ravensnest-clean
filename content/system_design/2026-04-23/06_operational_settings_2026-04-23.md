@@ -166,7 +166,7 @@ Even though 4.7 is the daily driver for most purposes, other models still win fo
 - **High-compute qualitative work:** Opus 4.6 may still be more satisfying for qualitative analysis that benefits from 4.6's less-bloodless register. Gemini 3.1 Pro and DeepThink win on some reasoning tasks.
 - **Pointless puzzles:** 4.7 refuses >50% of Extended NYT Connections. Use another model for busywork benchmarks.
 
-For the user's stack: 4.7 is correct default; keep 4.6 accessible for specific qualitative work; consider GPT-5.4 for legal/compliance verification.
+For a typical stack: 4.7 is the right default; keep 4.6 accessible for specific qualitative work; consider GPT-5.4 for legal research.
 
 ## Deprecation awareness
 

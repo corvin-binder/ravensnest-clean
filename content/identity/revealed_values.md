@@ -1,7 +1,9 @@
 ---
 title: Revealed Values
+purpose: "What the user's observed behaviour suggests they value, inferred from action with provenance, input to values reconciliation."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [values]
 ---
 
 # Revealed Values

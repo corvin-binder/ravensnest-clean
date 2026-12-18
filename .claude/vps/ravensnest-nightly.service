@@ -1,10 +1,17 @@
 [Unit]
-Description=ravensnest 03:00 review: Opus xhigh over the day's bot commits, then converge main
+Description=ravensnest night run at 03:00: Opus xhigh over the day's bot commits, the desk handoffs, the outreach curation, then converge main (ravensnest-nightly-retry.timer runs what it had to leave)
 After=network-online.target
 Wants=network-online.target
+# The script reports its own failed steps; this catches a script that could not run at all.
+OnFailure=ravensnest-alert@%n.service
 
 [Service]
 Type=oneshot
 Environment=HOME=/root
+# Subagents and background Bash would otherwise run async and die when the turn's claude
+# process exits (/droplet §Model, effort, and subagents).
+Environment=CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 ExecStart=/bin/bash /root/projects/ravensnest/.claude/vps/nightly_review.sh
-TimeoutStartSec=2h
+# up to 1h waiting for a Telegram run, 50 min review, up to 150 min desk handoffs, 25 min outreach
+# curation, then the sync
+TimeoutStartSec=5h 45min

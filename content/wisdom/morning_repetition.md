@@ -1,7 +1,9 @@
 ---
 title: Morning Repetition Deck
-created: 2026-07-07
-last_updated: 2026-08-20
+purpose: "The spaced repetition deck /morning draws cards from, with its protocol, curated monthly by /morning-deck."
+created: YYYY-MM-DD
+last_updated: YYYY-MM-DD
+tags: [routines]
 ---
 
 # Morning Repetition Deck
@@ -86,7 +88,7 @@ status: active
 priority: 4
 interval_days: 21
 last_seen: never
-next_due: 2026-07-07
+next_due: YYYY-MM-DD
 tags: [domain, habit, pattern]
 source: path.md; path.md
 brief: One sentence suitable for the morning briefing.

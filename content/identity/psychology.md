@@ -1,7 +1,9 @@
 ---
 title: Psychology
+purpose: "The deep model of the user's personality, communication, emotional style, relational patterns and work style, read before companion, therapy or mentoring conversations."
 created: YYYY-MM-DD
 last_updated: YYYY-MM-DD
+tags: [psychology]
 ---
 
 # Psychology

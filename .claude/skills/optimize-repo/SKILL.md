@@ -1,6 +1,6 @@
 ---
 name: optimize-repo
-description: Audit Claude Code and Codex instruction discovery, skills, hooks, MCP servers, portability, and configuration drift. Use for new-repo setup or periodic dual-harness maintenance; change files only when explicitly asked.
+description: "Audit a repo's Claude Code and Codex setup: instructions, skills, hooks, MCP, portability. Audit only unless asked to change."
 ---
 
 # Optimize Repo
@@ -11,7 +11,7 @@ Audit Claude Code and Codex as separate harnesses over one repository. A feature
 
 This skill is read-only by default. Inspect and recommend. Modify structural files only when the user explicitly asks to implement fixes, and then follow `/self-modify`.
 
-Read `CLAUDE.md`, `.claude/napkin.md`, and `SETUP.md` before judging intentional vendoring or machine-specific behavior. The repo must be self-contained: report anything in `~/.claude/` or `~/.codex/` that shapes this repo as a finding to port into the repo and delete globally.
+Read `CLAUDE.md`, `.claude/napkin.md`, and `SETUP.md` before judging intended duplicates or machine-specific behavior. The repo must be self-contained: report anything in `~/.claude/` or `~/.codex/` that shapes this repo as a finding to port into the repo and delete globally.
 
 ## Audit both harnesses
 
@@ -26,7 +26,7 @@ Read `CLAUDE.md`, `.claude/napkin.md`, and `SETUP.md` before judging intentional
 
 - Inspect `.claude/skills/`, `.agents/skills/`, and legacy `.codex/skills/`; check that `~/.claude/skills/` and `~/.codex/skills/` hold nothing this repo relies on.
 - Verify each skill's `name`, trigger-specific `description`, focus, referenced paths, and UI metadata.
-- Detect duplicate names and byte drift. Respect intentional in-repo vendoring: if `SETUP.md` or the napkin says the project copy is canonical, do not remove it.
+- Detect duplicate names and byte drift. Nested skill sets that belong to a mirror or a neighbouring system inside the repository are intended variants, not drift. A personal copy outside the repository is always the finding: the project copy is canonical.
 - Flag Claude-only frontmatter or behavior (`model`, `effort`, `allowed-tools`, `$ARGUMENTS`, command injection) when the same skill is meant to work in Codex.
 - Confirm `.agents/skills` resolves to the canonical project skill directory.
 

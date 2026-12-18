@@ -1,0 +1,23 @@
+[Unit]
+Description=ravensnest Argus bot: the main Telegram chat, on the bot program (telegram_daily.py, see /droplet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=HOME=/root
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/root/.local/bin
+Environment=PYTHONUNBUFFERED=1
+# Subagents and background Bash would otherwise run async and die when the turn's claude
+# process exits (/droplet §Model, effort, and subagents).
+Environment=CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
+Environment=DAILY_PERSONA=argus
+# TELEGRAM_BOT_TOKEN, ALLOWED_USERS and ASSEMBLYAI_API_KEY are read from
+# /root/claude-code-telegram/.env at start (600, never committed).
+WorkingDirectory=/root/projects/ravensnest
+ExecStart=/usr/bin/python3 /root/projects/ravensnest/.claude/tools/telegram_daily.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

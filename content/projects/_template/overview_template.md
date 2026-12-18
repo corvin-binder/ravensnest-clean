@@ -1,9 +1,10 @@
 ---
 title: [Project name]
+purpose: "Template for a project overview: goal, scope, current role and focus, and links to plan and progress. Copy it per project."
 slug: [folder-slug]
 started: YYYY-MM-DD
 status: active
-tags: []
+tags: [work]
 ---
 
 # [Project name]
