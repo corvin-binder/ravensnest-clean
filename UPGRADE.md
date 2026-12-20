@@ -99,9 +99,33 @@ Before committing anything beyond clean, uncontested changes, tell the person in
 4. **Decisions for them:** real conflicts, new features with requirements, proposed removals and content migrations, each with the paths named and a recommendation.
 5. **Incompatibilities:** anything in their library the template's new harness assumes differently (task files, folder names, integrations, a missing hook, a renamed module), and what breaks if it stays that way.
 6. **Checks:** the validator, test and tag-check results.
+7. **Worth suggesting back:** what their library does better than the template, if anything (step 6).
 
 Then apply their decisions, and commit in the library with conventional messages, one commit per coherent group (for example `feat(harness): merge template skills and hooks up to <short sha>`). Finally write `.claude/template_upstream.json` with the template's current `HEAD` as `merged_commit` and today's date, and commit that too. Decisions the person postponed stay open: list them in their questions file if the library has one (`content/_questions_library.md`), so the next run does not ask from scratch.
 
-## Contributing back
+## 6. Suggest improvements back
 
-If the person built something the template should have, the route is a pull request from a fork of the template, written generically, with none of their personal content in it. Never push from the nested clone.
+The comparison in step 3 also shows the other direction: things the person's library does that the template would be better for. Examples are a skill or hook the template lacks, a rule in their `CLAUDE.md` that fixes a failure the template still has, a better folder convention, a script that fills a gap, or a bug fix in a shared tool. While merging, keep a list of these. Their content (people, health, work, history, anything about them) is never a candidate. Only the harness and structure are.
+
+When the list is not empty:
+
+1. **Write it up in one new file.** The file is `suggestions/YYYY-MM-DD_<short-topic>.md`, using today's date and a few words for the topic. Each suggestion gets a heading, then what it does, why it helps, and where it would go in the template (paths). Any code or rule text it proposes is written generically: "the user" instead of their name, placeholders instead of their accounts, hosts, paths and time zone, and no examples drawn from their life. `suggestions/_index.md` describes the format. One file per pull request keeps different people's suggestions from colliding.
+2. **Show it to the person and ask.** Opening the pull request publishes the file on a public repository. Paste the whole file and get their yes for this exact text. If they say no, keep the file in their library, or drop it if they ask.
+3. **Open a pull request; never write to the template directly.** Do the work in a throwaway clone outside their library. The nested `ravensnest-clean/` stays read-only, and nothing is pushed to the template's `main`:
+
+   ```bash
+   gh repo fork corvin-binder/ravensnest-clean --clone=false        # once; reuses an existing fork
+   git clone https://github.com/<their-account>/ravensnest-clean.git /tmp/ravensnest-suggest
+   cd /tmp/ravensnest-suggest
+   git remote add upstream https://github.com/corvin-binder/ravensnest-clean.git
+   git fetch upstream && git switch -c suggestions/YYYY-MM-DD-<short-topic> upstream/main
+   cp <their-library>/<the suggestions file> suggestions/
+   git add suggestions/ && git commit -m "suggestions: <short topic>"
+   git push -u origin HEAD
+   gh pr create --repo corvin-binder/ravensnest-clean --base main --head <their-account>:suggestions/YYYY-MM-DD-<short-topic> \
+     --title "Suggestions: <short topic>" --body "Improvements found while merging the template into an existing library. Details in the file."
+   ```
+
+   The pull request adds that one file and nothing else. A suggestion that is ready as code can be its own follow-up pull request on its own branch, made the same way and written just as generically. Give the person the pull request link, and delete the throwaway clone afterwards.
+
+Without `gh`, or if they do not want a fork, give them the file and the steps to open the pull request on GitHub themselves.

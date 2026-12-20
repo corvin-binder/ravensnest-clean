@@ -120,7 +120,7 @@ Every later update is one line:
 
 > Pull ravensnest-clean and merge what changed into my library, following ravensnest-clean/UPGRADE.md.
 
-Skipping releases costs nothing; the merge works from the last commit you took. Improvements flow the other way too: if you build something the template should have, open a pull request from a fork, with your personal content left out of it.
+Skipping releases costs nothing; the merge works from the last commit you took. Improvements flow the other way too. When the merge finds something your library does better, your agent writes it up generically in one file under `suggestions/`, shows it to you, and on your yes opens a pull request from a branch of your fork. It never writes to the template directly, and none of your personal content goes into it (`UPGRADE.md` step 6).
 
 ---
 
@@ -620,6 +620,7 @@ ravensnest/
 ├── CLAUDE.md                      Agent instructions (entry point for Claude Code / Codex)
 ├── SETUP.md                       Fresh-clone bootstrap — secrets, runtimes, OAuth, git, the optional server
 ├── UPGRADE.md                     How an agent merges template changes into an existing library
+├── suggestions/                   Improvements proposed back by people running the template, one file per pull request
 │
 ├── .claude/
 │   ├── napkin.md                  Operational gotchas that have no better home yet
