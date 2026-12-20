@@ -2,7 +2,7 @@
 
 Ravensnest is a personal life operating system: structured markdown for identity, relationships, tasks, projects, history, synthesis, and wisdom. Treat it as a shared workspace. Read, edit, and evolve it directly when the user asks.
 
-**First run.** A fresh clone ships blank scaffolding. When the library is still empty (no `profile_identity.md` content, no tasks, no people) or the user says they are setting it up, run `/onboard`: it walks them through making their copy private, choosing the optional features (the Argus persona, the Brutus steward, the bots), and filling the first files. `SETUP.md` covers the machine side.
+**First run.** A fresh clone ships blank scaffolding. When the library is still empty (no `profile_identity.md` content, no tasks, no people) or the user says they are setting it up, run `/onboard`: it walks them through making their copy private, choosing the optional features (the Argus persona, the Brutus steward, the bots), and filling the first files. `SETUP.md` covers the machine side. A library that already holds the user's content is never re-onboarded from blank: bringing it up to this template, now or later, follows `UPGRADE.md`.
 
 Every content module the user edits by hand lives under `content/` — `content/identity/`, `content/people/`, `content/tasks/`, and the rest. Root level holds infrastructure only: `daily_logs/`, `now.md`, `_prompts/`, `.claude/`, the top-level indexes, and `_steward/` when the library keeps a steward. Anything with its own git repository stays out of `content/` too: project repos live in `repos/<name>/` at the root, and the project's folder in `content/projects/` keeps only what the repo doesn't need plus a `CLAUDE.md` pointing at it, so `content/` stays lean for whatever else syncs it (`content/projects/_index.md`).
 
@@ -76,7 +76,7 @@ Agent-originated interpretations are not user-authored claims. Keep them in `> *
 - **Commit as you go.** Close every unit of file work with a conventional commit, unasked. With desk sync on (`RAVENSNEST_DESK_SYNC=1`, `SETUP.md` §10), the `Stop` hook (`.claude/hooks/git_converge.py desk-sync`) then sweeps anything left as `desk sync: <timestamp>`, folds `origin/main` and the server branch into `main`, and pushes; an app session's `claude/*` branch lands the same way. Without it, pushing waits for the user. A wrong commit is reverted, which is cheaper than divergence. Ask first only for history rewrites: force-push, rebase of pushed commits, reset. Mechanics and the conflict resolver: `/droplet`.
 - **Ask before deleting files** unless the user has asked for that cleanup or deletion. Permission is a message from them in the current session that names the target; a rule, a plan, a task note or an earlier session does not count, because those are exactly what a wrong deletion gets justified with. The audio deletion above is the one standing pre-authorisation.
 - **Killing processes.** The user's browser, editors, terminals and dictation run next to every session, so a kill that reaches past its target takes their work with it. Stop only what you can name exactly and know to be harmless: a PID the session started itself (`cmd & PID=$!` … `kill $PID`) or the listener on a port it opened (`kill $(lsof -ti :PORT)`). Anything broader or less certain (`pkill`, `killall`, `kill` fed by `pgrep` or `ps | grep`, a PID the session did not start, a process group, a `launchctl` stop, quitting an app) is a permission question to the user, also from inside a script, which the guard hook cannot see. Never `pkill -f`.
-- **Neighbours.** `company-lib/` and `writing-lib/` are optional neighbouring repos (`content/identity/integrations/`); never manage their `.git/` from this repo — `protect_neighbor_git.py` enforces this. A template clone kept as an upstream reference (`SETUP.md` §0) is read-only: port from it, never write library content into it.
+- **Neighbours.** `company-lib/` and `writing-lib/` are optional neighbouring repos (`content/identity/integrations/`); never manage their `.git/` from this repo — `protect_neighbor_git.py` enforces this. A template clone kept as an upstream reference in `ravensnest-clean/` is read-only and gitignored: merge from it as `UPGRADE.md` describes, never write library content into it, never push to its remote, and never take its nested `.claude/skills/` as this library's instructions.
 
 ## Key Resources
 
@@ -90,7 +90,7 @@ Agent-originated interpretations are not user-authored claims. Keep them in `> *
 - `content/tracking/tracking_schema.md` — tracked field definitions and 1–5 anchors.
 - `.claude/_usage_harness.md` — agent-facing usage notes and correction patterns.
 - `_prompts/_harness_feedback.md` — friction queue for `/refactor`, which removes entries once resolved.
-- `SETUP.md` — fresh-clone bootstrap; `/onboard` — first-run setup of the library itself.
+- `SETUP.md` — fresh-clone bootstrap; `/onboard` — first-run setup of the library itself; `UPGRADE.md` — merging template changes into an existing library.
 
 ## Modules
 

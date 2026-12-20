@@ -11,6 +11,8 @@ Before starting, read `CLAUDE.md`, `SETUP.md`, the root `_index.md` and `content
 
 **Deletion rule.** This skill removes files only after the user says yes to that specific removal in this conversation, with the paths named in the question. A default, a step below, or an earlier answer to a different question is never that yes. A declined removal is fine: the feature stays and is simply unused.
 
+**An existing library is not onboarded.** If the repository already holds the user's own content (a filled profile, people, tasks, logs) from before this template arrived, or the user asks to bring their library up to the template, stop and follow `UPGRADE.md` instead: it merges the template into what they have. Onboarding is for a blank copy.
+
 **Resuming.** If some steps are already done (a filled profile, a `.env`, a persona already rewritten, `_steward/` already gone), say which ones the files show as done, and start at the first open one.
 
 ## 1. A private home first

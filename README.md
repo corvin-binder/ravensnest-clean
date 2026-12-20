@@ -6,7 +6,7 @@ This is not a diary, not a note-taking app, not a chatbot wrapper. It's a struct
 
 Currently runs on [Claude Code](https://claude.com/claude-code). A framework-independent version is [in development](#roadmap-framework-independent-runtime) that will provide identical functionality through direct LLM calls and code, without dependence on any specific product.
 
-> **This is a blank template.** Every content file ships as a skeleton with bracketed guidance instead of real data — clone it and fill it in with your own life. The structure, skills, and operating rules are ready to use as-is. See [Quick start](#quick-start) to get running: the first thing you run is `/onboard`, which walks you through making it yours. [Setting it up](#setting-it-up-from-blank-to-yours) explains what it fills and how the library keeps growing afterwards.
+> **This is a blank template.** Every content file ships as a skeleton with bracketed guidance instead of real data — clone it and fill it in with your own life. The structure, skills, and operating rules are ready to use as-is. Already keep a library of your own? Skip the Quick start and follow [Staying current with the template](#staying-current-with-the-template) instead: your agent merges the template into what you have. Otherwise see [Quick start](#quick-start) to get running: the first thing you run is `/onboard`, which walks you through making it yours. [Setting it up](#setting-it-up-from-blank-to-yours) explains what it fills and how the library keeps growing afterwards.
 
 ---
 
@@ -108,36 +108,19 @@ Modules you can delete if they don't apply, and `/onboard` asks about each: `con
 
 ## Staying current with the template
 
-Your library and this template are two separate repositories, and they stay that way. Nothing in your library imports from here, depends on this remote, or breaks if this repo disappears — your copy is complete on its own. What you do want is a cheap way to see what changed here and take the parts you like.
+Your library and this template are two separate repositories, and they stay that way. Nothing in your library imports from here or breaks if this repo disappears. What you want is a cheap way to take the template's improvements without losing your own changes.
 
-The arrangement that works: **keep your own ravensnest as the real repository, and clone this template into a subfolder of it as a read-only reference.**
+The arrangement: **your library is the real repository, and this template sits inside it as an ignored, read-only clone** in `ravensnest-clean/`, which you pull from time to time. A coding agent then merges what changed into your library: harness only (instructions, skills, hooks, tools, server units), never your content, keeping your customisations and telling you where the template and your changes disagree. [`UPGRADE.md`](UPGRADE.md) is the procedure the agent follows, including the bookkeeping of which template commit was last merged.
 
-```bash
-cd <your-library>
-git clone https://github.com/corvin-binder/ravensnest-clean.git
-printf '/ravensnest-clean/\n' >> .gitignore
-```
+Already have a library, from an older copy of this template or grown on your own? Tell your agent, from the root of your library:
 
-Then, whenever you're curious what's new:
+> Read https://github.com/corvin-binder/ravensnest-clean/blob/main/UPGRADE.md and bring my library up to that template as it describes. Tell me about anything that conflicts with what I changed.
 
-```bash
-git -C ravensnest-clean pull
-```
+Every later update is one line:
 
-and tell your coding agent, in roughly these words:
+> Pull ravensnest-clean and merge what changed into my library, following ravensnest-clean/UPGRADE.md.
 
-> *"ravensnest-clean has new ideas in it. Read what changed since the last pull and incorporate what's worth having into this repo."*
-
-The agent can diff the template's skills, hooks, tools and instruction files against yours, explain what each change buys, and port the parts that fit your library — adapting the paths and wording to the way *your* repo has drifted. You approve what lands. Skipping three releases costs nothing; there is no migration to run and nothing to keep in lockstep.
-
-Two things to keep straight:
-
-- A nested `.claude/skills/` folder gets lazy-loaded by Claude Code the first time something reads a file inside it, and stays loaded for that session. Those are the *template's* copies, never the description of how your library works. Say so if an agent starts quoting them as authority.
-- Never write personal content into the nested clone, and never push your library's material to the template's remote.
-
-Prefer not to nest it? Clone the template next to your library instead and point the agent at that path. Same workflow.
-
-Improvements flow the other way too: if you build something the template should have, open a pull request from a fork — with your personal content left out of it.
+Skipping releases costs nothing; the merge works from the last commit you took. Improvements flow the other way too: if you build something the template should have, open a pull request from a fork, with your personal content left out of it.
 
 ---
 
@@ -636,6 +619,7 @@ ravensnest/
 ├── _log/                          What automated runs changed: /incorporate change-sets, nightly reviews, the worklog
 ├── CLAUDE.md                      Agent instructions (entry point for Claude Code / Codex)
 ├── SETUP.md                       Fresh-clone bootstrap — secrets, runtimes, OAuth, git, the optional server
+├── UPGRADE.md                     How an agent merges template changes into an existing library
 │
 ├── .claude/
 │   ├── napkin.md                  Operational gotchas that have no better home yet

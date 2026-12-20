@@ -1,3 +1,6 @@
+# Upstream template kept as a read-only reference clone (UPGRADE.md)
+/ravensnest-clean/
+
 # Optional sibling repos (not submodules, just excluded paths)
 /company-lib
 /writing-lib

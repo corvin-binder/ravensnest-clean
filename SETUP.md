@@ -21,28 +21,7 @@ Names, medical notes, journals, people records, and processed transcripts are in
 
 ### Keeping the template as an upstream reference
 
-The template and your library are separate repositories, and nothing at runtime connects them — your library is complete on its own. The cheapest way to keep receiving improvements is to keep a read-only clone of the template *inside* your library and let an agent port from it:
-
-```
-cd <your-library>
-git clone https://github.com/corvin-binder/ravensnest-clean.git
-printf '/ravensnest-clean/\n' >> .gitignore
-```
-
-Then, whenever you feel like catching up:
-
-```
-git -C ravensnest-clean pull
-```
-
-and tell your coding agent something like: *"ravensnest-clean has new ideas — read what changed since we last pulled and incorporate what's worth having into this repo."* The agent can diff the template's skills, hooks and instruction files against yours, and port the parts that fit. You decide what lands; nothing is forced on you, and skipping a release costs nothing.
-
-Two cautions:
-
-- A nested `.claude/skills/` folder is lazy-loaded by Claude Code the first time a file inside it is read, and stays loaded for that session. Those are the *template's* copies, never the description of how your library works. Say so if an agent starts quoting them as authority.
-- Never write personal content into the nested clone, and never push your library's material to the template's remote.
-
-If you would rather not nest it, clone the template beside your library instead and point the agent at that path — the workflow is the same.
+Keep this template as an ignored, read-only clone in `ravensnest-clean/` inside your library and let an agent merge its changes into your harness. The same procedure brings an existing library (an older copy of this template, or one that grew on its own) up to date instead of starting from blank. Setup, the record of the last merged template commit, the merge rules and the report you get are all in [`UPGRADE.md`](UPGRADE.md); the README's [Staying current](README.md#staying-current-with-the-template) has the one-line instruction to give your agent.
 
 ## 1. Secrets
 

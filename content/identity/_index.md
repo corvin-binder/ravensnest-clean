@@ -20,6 +20,7 @@ Self-model for the user, the foundation for any interaction that draws on person
 | `habits.md` | Current habit state — active, fragile, aspirational | Health/routine discussions, habit development, check-ins |
 | `expertise.md` | Domain knowledge levels — how to calibrate depth | Any explanation or teaching; avoid over/under-explaining |
 | `medical.md` | Diet, allergies, medical history | Health recommendations, food, physical planning |
+| `medical_photos/` | Photos of injuries, findings and medical documents, `YYYY-MM-DD_<what>.jpg`, each referenced from `medical.md` | With `medical.md`, when a past state needs comparing |
 | `facts_daily_life.md` | Standing facts about your regular days with the date you last said each and a re-check interval, and the open questions about your life | Before assuming a habit still holds; when you restate one; the bots' nightly curation |
 | `plan_morning_routine.md` | The morning routine as instructions — timeline, sessions, cut versions, progression rules, and the reasoning behind them | Morning routine questions, training changes, `/morning` when the routine comes up |
 | `integrations/` | How this library connects to `company-lib/` and `writing-lib/`, if you keep them | Before any cross-system update |
